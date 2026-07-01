@@ -14,6 +14,7 @@ interface EmailCollectionProps {
 
 export default function EmailCollection({ onSubmit, assessmentTitle, gradient = "from-blue-500 to-emerald-500" }: EmailCollectionProps) {
   const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -21,16 +22,18 @@ export default function EmailCollection({ onSubmit, assessmentTitle, gradient = 
     e.preventDefault();
     setError('');
 
-    // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       setError('Please enter a valid email address');
       return;
     }
+    if (!consent) {
+      setError('Please confirm you understand this is informational content, not medical advice.');
+      return;
+    }
 
     setIsSubmitting(true);
 
-    // Simulate API call
     setTimeout(() => {
       onSubmit(email);
       setIsSubmitting(false);
@@ -129,10 +132,22 @@ export default function EmailCollection({ onSubmit, assessmentTitle, gradient = 
                 </div>
               </div>
 
-              <div className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-900/20 dark:to-emerald-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+              <div className="bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-900/20 dark:to-emerald-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 space-y-3">
                 <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-                  <strong className="text-primary">Privacy First:</strong> We'll only use your email to send your results and occasional evidence-based health insights. Unsubscribe anytime with one click.
+                  <strong className="text-primary">Privacy First:</strong> We&apos;ll only use your email to send your results and occasional evidence-based health insights. Unsubscribe anytime with one click.
                 </p>
+                <label className="flex items-start gap-2 text-xs text-gray-700 dark:text-gray-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                    aria-required="true"
+                  />
+                  <span>
+                    I understand this is <strong>informational content, not medical advice</strong>, and consent to receive my results by email per the <a href="/privacy" className="underline">Privacy Policy</a>.
+                  </span>
+                </label>
               </div>
 
               <Button
