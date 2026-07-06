@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Linkedin, Brain, Users, Lightbulb, Award, Briefcase, GraduationCap } from "lucide-react";
+import { Linkedin, ExternalLink, Brain, Users, Lightbulb, Award, Briefcase, GraduationCap } from "lucide-react";
 import Image from "next/image";
 import type { Metadata } from "next";
 
@@ -135,10 +135,16 @@ export default function AboutPage() {
                   href="https://www.linkedin.com/in/talia-henkle-phd-10453b15b/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-all duration-300 hover:scale-105 shadow-md text-sm mt-4"
+                  aria-label="Connect with Dr. Talia Henkle on LinkedIn"
+                  className="group relative inline-flex items-center gap-3 px-6 py-3 bg-[#0A66C2] hover:bg-[#004182] text-white rounded-full shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/60 ring-1 ring-blue-400/30 hover:ring-blue-300/60 transition-all duration-300 hover:scale-105 text-sm font-semibold mt-4 overflow-hidden"
                 >
-                  <Linkedin className="h-4 w-4" />
-                  View LinkedIn Profile
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent group-hover:translate-x-full transition-transform duration-700 ease-out"
+                  />
+                  <Linkedin className="h-5 w-5 relative z-10 transition-transform duration-300 group-hover:rotate-[8deg] group-hover:scale-110" />
+                  <span className="relative z-10 tracking-wide">Connect on LinkedIn</span>
+                  <ExternalLink className="h-3.5 w-3.5 relative z-10 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
                 </a>
               </CardHeader>
 
