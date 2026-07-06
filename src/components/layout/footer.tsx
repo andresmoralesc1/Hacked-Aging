@@ -19,7 +19,7 @@ export default function Footer() {
       <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         {/* Main Footer Content */}
         <div className="grid gap-12 lg:grid-cols-5 mb-12">
-          
+
           {/* Brand Section */}
           <div className="lg:col-span-2 space-y-4">
             <div className="space-y-3">
@@ -27,33 +27,33 @@ export default function Footer() {
                 Hacked Aging
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
-                Science-backed longevity protocols translating Medicine 3.0 breakthroughs 
+                Science-backed longevity protocols translating Medicine 3.0 breakthroughs
                 into actionable steps for bio-hacking adults over 40.
               </p>
               <div className="flex space-x-3 pt-2">
-                <a 
-                  href="https://youtube.com/@hackedaging" 
+                <a
+                  href="https://youtube.com/@hackedaging"
                   className="p-2 bg-muted/50 rounded-lg hover:bg-muted hover-lift transition-all duration-300"
                   aria-label="YouTube"
                 >
                   <Youtube className="h-5 w-5 text-red-600" />
                 </a>
-                <a 
-                  href="https://twitter.com/hackedaging" 
+                <a
+                  href="https://twitter.com/hackedaging"
                   className="p-2 bg-muted/50 rounded-lg hover:bg-muted hover-lift transition-all duration-300"
                   aria-label="Twitter"
                 >
                   <Twitter className="h-5 w-5 text-blue-400" />
                 </a>
-                <a 
-                  href="https://facebook.com/hackedaging" 
+                <a
+                  href="https://facebook.com/hackedaging"
                   className="p-2 bg-muted/50 rounded-lg hover:bg-muted hover-lift transition-all duration-300"
                   aria-label="Facebook"
                 >
                   <Facebook className="h-5 w-5 text-blue-600" />
                 </a>
-                <a 
-                  href="https://linkedin.com/company/hacked-aging" 
+                <a
+                  href="https://linkedin.com/company/hacked-aging"
                   className="p-2 bg-muted/50 rounded-lg hover:bg-muted hover-lift transition-all duration-300"
                   aria-label="LinkedIn"
                 >
@@ -77,8 +77,8 @@ export default function Footer() {
                 { href: "/research", label: "Research Database" }
               ].map((item) => (
                 <li key={item.href}>
-                  <Link 
-                    href={item.href} 
+                  <Link
+                    href={item.href}
                     className="text-sm text-muted-foreground hover:text-foreground hover-lift inline-flex items-center gap-2 py-2 px-3 rounded-lg transition-all duration-300"
                   >
                     <ExternalLink className="h-3 w-3" />
@@ -98,13 +98,14 @@ export default function Footer() {
             <ul className="space-y-3">
               {[
                 { href: "/about", label: "About Us" },
+                { href: "/partnership", label: "Partnership" },
                 { href: "/blog", label: "Science Blog" },
                 { href: "/tools", label: "Age Calculator" },
                 { href: "/contact", label: "Contact Us" }
               ].map((item) => (
                 <li key={item.href}>
-                  <Link 
-                    href={item.href} 
+                  <Link
+                    href={item.href}
                     className="text-sm text-muted-foreground hover:text-foreground hover-lift inline-flex items-center gap-2 py-2 px-3 rounded-lg transition-all duration-300"
                   >
                     {item.label}
@@ -128,8 +129,8 @@ export default function Footer() {
                 { href: "/protocols", label: "View Protocols", icon: <Shield className="h-4 w-4" /> }
               ].map((item) => (
                 <li key={item.href}>
-                  <Link 
-                    href={item.href} 
+                  <Link
+                    href={item.href}
                     className="text-sm text-muted-foreground hover:text-foreground hover-lift inline-flex items-center gap-2 py-2 px-3 rounded-lg transition-all duration-300"
                   >
                     {item.icon}
@@ -163,7 +164,7 @@ export default function Footer() {
                   className="w-full px-4 py-3 pr-12 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-background text-sm"
                   aria-label="Email address for newsletter"
                 />
-                <Button 
+                <Button
                   className="absolute right-1 top-1 bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 h-10 w-10 p-0 transition-all duration-300 hover-lift"
                   aria-label="Subscribe"
                 >
@@ -187,9 +188,9 @@ export default function Footer() {
                 Medical Disclaimer
               </h5>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Information provided is for <span className="font-semibold">educational purposes only</span> 
-                and does not constitute professional medical advice. 
-                <span className="font-medium text-foreground"> Always consult</span> your healthcare provider 
+                Information provided is for <span className="font-semibold">educational purposes only</span>
+                and does not constitute professional medical advice.
+                <span className="font-medium text-foreground"> Always consult</span> your healthcare provider
                 before starting any protocol.
               </p>
             </div>
@@ -201,9 +202,9 @@ export default function Footer() {
                 Affiliate Disclosure
               </h5>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                This site contains affiliate links. We may earn 
-                <span className="font-semibold text-foreground"> commissions at no additional cost</span> 
-                to you, supporting our independent research and 
+                This site contains affiliate links. We may earn
+                <span className="font-semibold text-foreground"> commissions at no additional cost</span>
+                to you, supporting our independent research and
                 <span className="font-medium text-emerald-600"> free content</span>.
               </p>
             </div>
