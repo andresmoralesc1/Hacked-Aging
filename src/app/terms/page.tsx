@@ -7,12 +7,12 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-black text-zinc-300">
+    <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h1 className="text-5xl font-extrabold text-center mb-4 text-white">Terms of Service</h1>
-        <p className="text-sm text-zinc-500 text-center mb-12">Last updated: {new Date().toLocaleDateString()}</p>
+        <h1 className="text-5xl font-extrabold text-center mb-4 text-foreground">Terms of Service</h1>
+        <p className="text-sm text-muted-foreground text-center mb-12">Last updated: 2026-07-24</p>
 
-        <div className="prose prose-lg prose-invert max-w-none space-y-6">
+        <div className="prose prose-lg dark:prose-invert max-w-none space-y-6">
           <section>
             <h2 className="text-2xl font-semibold text-white">Agreement to Terms</h2>
             <p>Welcome to Hacked Aging. By accessing our website and any of its pages, you agree to be bound by these Terms of Service.</p>
