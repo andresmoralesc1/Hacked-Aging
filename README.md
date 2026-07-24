@@ -175,7 +175,7 @@ npm run start
 ## 🔒 SEO & Compliance Features (YMYL Ready)
 
 ### **🏥 E-A-T Authority Implementation**
-- **Dr. Talia Chen, PhD** - Johns Hopkins Neuroscience verification
+- **Andrés Morales** - Founder & AI/Automation Lead
 - **Andrés Morales** - Strategic health optimization leadership  
 - **LinkedIn Backlinks** for Google authority verification
 - **Schema Markup** for medical expertise validation
