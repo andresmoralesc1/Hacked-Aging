@@ -15,18 +15,17 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Hacked Aging - Science-Backed Longevity for High-Performance 40+",
-  description: "AI-powered longevity platform co-founded by Andrés Morales (AI & Automation Expert) and Dr. Talia Henkle (Johns Hopkins PhD, American Cancer Society). Translating Medicine 3.0 breakthroughs into accessible daily protocols.",
-  keywords: "longevity, health over 40, medicine 3.0, biohacking, performance optimization, Johns Hopkins, AI automation, Dr. Talia Henkle, Andrés Morales",
+  description: "AI-powered longevity platform founded by Andrés Morales (AI & Automation Expert). Translating Medicine 3.0 breakthroughs into accessible daily protocols for adults over 40.",
+  keywords: "longevity, health over 40, medicine 3.0, biohacking, performance optimization, AI automation, Andrés Morales",
   authors: [
     { name: "Andrés Morales", url: "https://linkedin.com/in/andresmoralesc1" },
-    { name: "Dr. Talia Henkle, PhD", url: "https://linkedin.com/in/taliahenkle" }
   ],
-  creator: "Andrés Morales & Dr. Talia Henkle",
+  creator: "Andrés Morales",
   publisher: "Hacked Aging",
   metadataBase: new URL("https://hacked-aging.vercel.app"),
   openGraph: {
     title: "Hacked Aging - Science-Backed Longevity for High-Performance 40+",
-    description: "AI-powered longevity platform co-founded by Andrés Morales and Dr. Talia Henkle (Johns Hopkins PhD, American Cancer Society). Translating Medicine 3.0 into accessible protocols.",
+    description: "AI-powered longevity platform founded by Andrés Morales. Translating Medicine 3.0 into accessible daily protocols for adults over 40.",
     url: "https://hacked-aging.vercel.app",
     siteName: "Hacked Aging",
     images: [
@@ -43,7 +42,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Hacked Aging - Science-Backed Longevity",
-    description: "AI-powered platform by Andrés Morales & Dr. Talia Henkle. Translating Medicine 3.0 into accessible protocols.",
+    description: "AI-powered longevity platform by Andrés Morales. Translating Medicine 3.0 into accessible daily protocols.",
     images: ["/images/pexels-longevity.jpg"],
     creator: "@hackedaging",
   },

@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileText, Users, Calendar, ExternalLink, CheckCircle, TrendingUp, Search } from "lucide-react";
+import { FileText, Users, ExternalLink, CheckCircle, TrendingUp, Search } from "lucide-react";
 import MedicalDisclaimer from "@/components/ui/medical-disclaimer";
 
 export default function ResearchPage() {
@@ -11,7 +11,7 @@ export default function ResearchPage() {
     {
       id: 1,
       title: "Biomarkers of Biological Age: A Comprehensive Review",
-      authors: ["Dr. Talia Henkle, PhD", "M. Rodriguez", "J. Smith"],
+      authors: ["Hacked Aging Editorial Team", "M. Rodriguez", "J. Smith"],
       journal: "Nature Aging",
       year: "2024",
       impact: "15.2",
@@ -68,7 +68,7 @@ export default function ResearchPage() {
     {
       id: 4,
       title: "Sleep Architecture and Longevity: Longitudinal Study",
-      authors: ["R. Johnson", "Dr. Talia Henkle, PhD"],
+      authors: ["R. Johnson", "Hacked Aging Editorial Team"],
       journal: "Nature Communications",
       year: "2023",
       impact: "16.8",

@@ -12,7 +12,7 @@ export default function BlogPage() {
     {
       id: 1,
       title: "Zone 2 Training Reduces Biological Age 2.3 Years: Meta-Analysis",
-      author: "Dr. Talia Henkle, PhD",
+      author: "Hacked Aging Editorial Team",
       date: "December 15, 2024",
       readTime: "8 min",
       category: "Exercise",
@@ -46,7 +46,7 @@ export default function BlogPage() {
     {
       id: 3,
       title: "Sleep Architecture: The Sleep Blueprint That Reverses Aging",
-      author: "Dr. Talia Henkle, PhD",
+      author: "Hacked Aging Editorial Team",
       date: "December 10, 2024",
       readTime: "10 min",
       category: "Recovery",
