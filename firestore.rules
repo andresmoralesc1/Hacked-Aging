@@ -1,0 +1,394 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ── Global Helpers ──────────────────────────────────────────
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'losabe.nadie@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 254
+        && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidLang(lang) {
+      return lang in ['es', 'en'];
+    }
+
+    function isValidAssessmentType(t) {
+      return t in ['longevity', 'recovery', 'sleep', 'nutrition', 'stress'];
+    }
+
+    function isValidScore(val) {
+      return val is number && val >= 0 && val <= 100;
+    }
+
+    // ── Validation Blueprints ───────────────────────────────────
+
+    function isValidAdminGrant(data, docId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == docId
+        && isValidEmail(data.email)
+        && isValidId(data.grantedBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'preferredLang', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'role', 'preferredLang', 'ageRange', 'focusGoal', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isValidEmail(data.email)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.role in ['user', 'admin']
+        && isValidLang(data.preferredLang)
+        && (!('ageRange' in data) || data.ageRange in ['under40', '40-49', '50-59', '60-69', '70+'])
+        && (!('focusGoal' in data) || data.focusGoal in ['energy', 'strength', 'sleep', 'metabolism', 'stress', 'longevity'])
+        && data.status in ['active', 'suspended', 'invited']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssessment(data) {
+      return data.keys().hasAll(['userId', 'userEmail', 'userName', 'type', 'totalScore', 'categoryScores', 'answers', 'lang', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'userEmail', 'userName', 'type', 'totalScore', 'categoryScores', 'answers', 'lang', 'createdAt'])
+        && isValidId(data.userId)
+        && isValidEmail(data.userEmail)
+        && data.userName is string
+        && data.userName.size() >= 1
+        && data.userName.size() <= 100
+        && isValidAssessmentType(data.type)
+        && isValidScore(data.totalScore)
+        && data.categoryScores is map
+        && data.categoryScores.size() <= 10
+        && data.answers is list
+        && data.answers.size() >= 1
+        && data.answers.size() <= 20
+        && data.answers[0] is number
+        && isValidLang(data.lang)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGoal(data) {
+      return data.keys().hasAll(['userId', 'title', 'pillar', 'targetPerWeek', 'completedThisWeek', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'pillar', 'targetPerWeek', 'completedThisWeek', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.pillar in ['cardio', 'strength', 'metabolism', 'sleep', 'stress', 'nutrition']
+        && data.targetPerWeek is number
+        && data.targetPerWeek >= 1
+        && data.targetPerWeek <= 7
+        && data.completedThisWeek is number
+        && data.completedThisWeek >= 0
+        && data.completedThisWeek <= 7
+        && data.status in ['active', 'completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['email', 'assessmentType', 'totalScore', 'lang', 'status', 'createdAt'])
+        && data.keys().hasOnly(['email', 'assessmentType', 'totalScore', 'lang', 'status', 'createdAt'])
+        && isValidEmail(data.email)
+        && isValidAssessmentType(data.assessmentType)
+        && isValidScore(data.totalScore)
+        && isValidLang(data.lang)
+        && data.status in ['new', 'contacted', 'converted']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'message', 'lang', 'status', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'message', 'lang', 'status', 'adminNote', 'createdAt'])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && isValidEmail(data.email)
+        && data.message is string
+        && data.message.size() >= 1
+        && data.message.size() <= 2000
+        && isValidLang(data.lang)
+        && data.status in ['new', 'replied', 'archived']
+        && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 500))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDateString(d) {
+      return d is string
+        && d.size() == 10
+        && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidBiomarker(data) {
+      return data.keys().hasAll(['userId', 'metric', 'value', 'unit', 'recordedDate', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'metric', 'value', 'unit', 'note', 'recordedDate', 'createdAt'])
+        && isValidId(data.userId)
+        && data.metric in ['apob', 'hba1c', 'glucose', 'vo2max', 'hrv', 'rhr', 'waist', 'grip', 'sleepHours', 'vitaminD']
+        && data.value is number
+        && data.value >= 0
+        && data.value <= 1000
+        && data.unit is string
+        && data.unit.size() >= 1
+        && data.unit.size() <= 20
+        && (!('note' in data) || (data.note is string && data.note.size() <= 200))
+        && isValidDateString(data.recordedDate)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWeeklyCheckin(data) {
+      return data.keys().hasAll(['userId', 'weekStart', 'zone2Minutes', 'strengthSessions', 'avgSleepHours', 'saunaSessions', 'energyRating', 'stressRating', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'weekStart', 'zone2Minutes', 'strengthSessions', 'avgSleepHours', 'saunaSessions', 'energyRating', 'stressRating', 'note', 'createdAt'])
+        && isValidId(data.userId)
+        && isValidDateString(data.weekStart)
+        && data.zone2Minutes is number && data.zone2Minutes >= 0 && data.zone2Minutes <= 600
+        && data.strengthSessions is number && data.strengthSessions >= 0 && data.strengthSessions <= 7
+        && data.avgSleepHours is number && data.avgSleepHours >= 0 && data.avgSleepHours <= 14
+        && data.saunaSessions is number && data.saunaSessions >= 0 && data.saunaSessions <= 7
+        && data.energyRating is number && data.energyRating >= 1 && data.energyRating <= 5
+        && data.stressRating is number && data.stressRating >= 1 && data.stressRating <= 5
+        && (!('note' in data) || (data.note is string && data.note.size() <= 280))
+        && data.createdAt is timestamp;
+    }
+
+    // ── /admins/{uid} ───────────────────────────────────────────
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(uid)
+        && isValidAdminGrant(incoming(), uid)
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // ── /users/{userId} ─────────────────────────────────────────
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId)
+            && incoming().email == request.auth.token.email
+            && incoming().status == 'active'
+            && (incoming().role == 'user' || (isBootstrappedAdmin() && incoming().role == 'admin')))
+          || isAdmin()
+        );
+
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().email == existing().email
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'preferredLang', 'ageRange', 'focusGoal', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // ── /assessments/{assessmentId} ─────────────────────────────
+    match /assessments/{assessmentId} {
+      allow get: if isValidId(assessmentId)
+        && isVerifiedUser()
+        && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(assessmentId)
+        && isValidAssessment(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isValidId(assessmentId)
+        && isVerifiedUser()
+        && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // ── /goals/{goalId} ─────────────────────────────────────────
+    match /goals/{goalId} {
+      allow get: if isValidId(goalId)
+        && isVerifiedUser()
+        && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(goalId)
+        && isValidGoal(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().completedThisWeek == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(goalId)
+        && isValidGoal(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (existing().userId == request.auth.uid
+            && existing().status != 'completed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'pillar', 'targetPerWeek', 'completedThisWeek', 'status', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(goalId)
+        && isVerifiedUser()
+        && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // ── /leads/{leadId} (guest assessment captures) ─────────────
+    match /leads/{leadId} {
+      allow get: if isAdmin() && isValidId(leadId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().email == existing().email
+        && incoming().assessmentType == existing().assessmentType
+        && incoming().totalScore == existing().totalScore
+        && incoming().lang == existing().lang
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isAdmin() && isValidId(leadId);
+    }
+
+    // ── /contactMessages/{messageId} ────────────────────────────
+    match /contactMessages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'new'
+        && !('adminNote' in incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().message == existing().message
+        && incoming().lang == existing().lang
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote']);
+
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    // ── /biomarkers/{biomarkerId} ───────────────────────────────
+    match /biomarkers/{biomarkerId} {
+      allow get: if isValidId(biomarkerId)
+        && isVerifiedUser()
+        && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(biomarkerId)
+        && isValidBiomarker(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isValidId(biomarkerId)
+        && isVerifiedUser()
+        && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // ── /checkins/{checkinId} ───────────────────────────────────
+    match /checkins/{checkinId} {
+      allow get: if isValidId(checkinId)
+        && isVerifiedUser()
+        && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(checkinId)
+        && isValidWeeklyCheckin(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isValidId(checkinId)
+        && isVerifiedUser()
+        && (existing().userId == request.auth.uid || isAdmin());
+    }
+  }
+}

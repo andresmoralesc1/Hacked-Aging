@@ -1,0 +1,427 @@
+{
+  "entities": {
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Trusted marker document granting Firestore admin RBAC privileges to a verified UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Administrator email address."
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who granted this role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing PII, preferences, and role metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID or pre-registered profile ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "User email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "User display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional profile avatar URL."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "Account role; client cannot self-assign admin."
+        },
+        "preferredLang": {
+          "type": "string",
+          "enum": ["es", "en"],
+          "description": "Preferred UI language."
+        },
+        "ageRange": {
+          "type": "string",
+          "enum": ["under40", "40-49", "50-59", "60-69", "70+"],
+          "description": "Optional age bracket."
+        },
+        "focusGoal": {
+          "type": "string",
+          "enum": ["energy", "strength", "sleep", "metabolism", "stress", "longevity"],
+          "description": "Primary longevity focus area."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended", "invited"],
+          "description": "Account status managed by admins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "preferredLang", "status", "createdAt", "updatedAt"]
+    },
+    "AssessmentSubmission": {
+      "title": "AssessmentSubmission",
+      "description": "Completed assessment result tied to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Owner email snapshot."
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Owner display name snapshot."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["longevity", "recovery", "sleep", "nutrition", "stress"],
+          "description": "Assessment type identifier."
+        },
+        "totalScore": {
+          "type": "number",
+          "description": "Overall score from 0 to 100."
+        },
+        "categoryScores": {
+          "type": "object",
+          "description": "Map of stable internal category IDs to percentage scores (0-100)."
+        },
+        "answers": {
+          "type": "array",
+          "description": "Bounded numeric array of question scores."
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["es", "en"],
+          "description": "Language used when submitting."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        }
+      },
+      "required": ["userId", "userEmail", "userName", "type", "totalScore", "categoryScores", "answers", "lang", "createdAt"]
+    },
+    "UserGoal": {
+      "title": "UserGoal",
+      "description": "Weekly longevity habit goal tracked by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Short actionable habit goal title."
+        },
+        "pillar": {
+          "type": "string",
+          "enum": ["cardio", "strength", "metabolism", "sleep", "stress", "nutrition"],
+          "description": "Longevity pillar category."
+        },
+        "targetPerWeek": {
+          "type": "number",
+          "description": "Weekly completion target (1-7)."
+        },
+        "completedThisWeek": {
+          "type": "number",
+          "description": "Completed sessions this week (0-7)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed"],
+          "description": "Goal status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": ["userId", "title", "pillar", "targetPerWeek", "completedThisWeek", "status", "createdAt", "updatedAt"]
+    },
+    "AssessmentLead": {
+      "title": "AssessmentLead",
+      "description": "Guest email capture submitted at the end of an assessment.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Guest email address."
+        },
+        "assessmentType": {
+          "type": "string",
+          "enum": ["longevity", "recovery", "sleep", "nutrition", "stress"],
+          "description": "Assessment completed."
+        },
+        "totalScore": {
+          "type": "number",
+          "description": "Score achieved (0-100)."
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["es", "en"],
+          "description": "UI language."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "converted"],
+          "description": "Admin follow-up status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on submission."
+        }
+      },
+      "required": ["email", "assessmentType", "totalScore", "lang", "status", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Public contact form inquiry stored for admin review.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Sender full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Sender email address."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Inquiry body."
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["es", "en"],
+          "description": "UI language."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "replied", "archived"],
+          "description": "Triage status managed by admins."
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional internal note written by an admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        }
+      },
+      "required": ["name", "email", "message", "lang", "status", "createdAt"]
+    },
+    "BiomarkerLog": {
+      "title": "BiomarkerLog",
+      "description": "Longitudinal Medicine 3.0 biomarker measurement owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "metric": {
+          "type": "string",
+          "enum": ["apob", "hba1c", "glucose", "vo2max", "hrv", "rhr", "waist", "grip", "sleepHours", "vitaminD"],
+          "description": "Biomarker identifier."
+        },
+        "value": {
+          "type": "number",
+          "description": "Recorded numeric measurement."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Canonical measurement unit."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional measurement context note."
+        },
+        "recordedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "ISO calendar date (YYYY-MM-DD)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved."
+        }
+      },
+      "required": ["userId", "metric", "value", "unit", "recordedDate", "createdAt"]
+    },
+    "WeeklyCheckin": {
+      "title": "WeeklyCheckin",
+      "description": "Weekly self-reported adherence check-in covering Zone 2, strength, sleep, sauna, energy, and stress.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "weekStart": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Week start ISO date (YYYY-MM-DD)."
+        },
+        "zone2Minutes": {
+          "type": "number",
+          "description": "Minutes of Zone 2 aerobic training (0-600)."
+        },
+        "strengthSessions": {
+          "type": "number",
+          "description": "Resistance training sessions completed (0-7)."
+        },
+        "avgSleepHours": {
+          "type": "number",
+          "description": "Average nightly sleep hours (0-14)."
+        },
+        "saunaSessions": {
+          "type": "number",
+          "description": "Thermal/sauna sessions completed (0-7)."
+        },
+        "energyRating": {
+          "type": "number",
+          "description": "Self-rated weekly energy (1-5)."
+        },
+        "stressRating": {
+          "type": "number",
+          "description": "Self-rated weekly stress (1-5)."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 280,
+          "description": "Optional weekly reflection note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when logged."
+        }
+      },
+      "required": ["userId", "weekStart", "zone2Minutes", "strengthSessions", "avgSleepHours", "saunaSessions", "energyRating", "stressRating", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Trusted admin role registry. Checked via exists() in security rules."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles with strict owner/admin read isolation."
+    },
+    "/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/AssessmentSubmission" },
+      "description": "Completed assessment records owned by authenticated users."
+    },
+    "/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/UserGoal" },
+      "description": "Personal weekly longevity habit goals owned by authenticated users."
+    },
+    "/biomarkers/{biomarkerId}": {
+      "schema": { "$ref": "#/entities/BiomarkerLog" },
+      "description": "Longitudinal Medicine 3.0 biomarker logs strictly isolated per user."
+    },
+    "/checkins/{checkinId}": {
+      "schema": { "$ref": "#/entities/WeeklyCheckin" },
+      "description": "Weekly adherence check-ins strictly isolated per user."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/AssessmentLead" },
+      "description": "Guest email leads captured from public assessments (admin-only reads)."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form submissions (admin-only reads and triage)."
+    }
+  }
+}

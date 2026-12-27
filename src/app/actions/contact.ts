@@ -2,7 +2,7 @@
 
 export type ContactFormState = {
   ok: boolean | null;
-  error?: string;
+  errorCode?: "required" | "invalid_email";
 };
 
 export async function submitContactForm(
@@ -14,13 +14,12 @@ export async function submitContactForm(
   const message = formData.get("message")?.toString().trim() ?? "";
 
   if (!name || !email || !message) {
-    return { ok: false, error: "All fields are required." };
+    return { ok: false, errorCode: "required" };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { ok: false, error: "Please enter a valid email address." };
+    return { ok: false, errorCode: "invalid_email" };
   }
 
-  // TODO: wire to email service (Brevo/Resend). For now log so submissions aren't silently lost.
   console.log("[contact] new submission", { name, email, messageLength: message.length });
 
   return { ok: true };

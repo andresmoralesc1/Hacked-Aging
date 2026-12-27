@@ -8,19 +8,6 @@ export function WebVitals() {
     if (process.env.NODE_ENV === 'development') {
       console.log(metric)
     }
-
-    // Send to analytics in production
-    if (process.env.NODE_ENV === 'production') {
-      const body = JSON.stringify(metric)
-      const url = '/api/web-vitals'
-
-      // Use sendBeacon if available
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(url, body)
-      } else {
-        fetch(url, { body, method: 'POST', keepalive: true })
-      }
-    }
   })
 
   return null

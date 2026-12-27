@@ -1,272 +1,272 @@
 "use client";
 
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Activity, Calendar, Target, Zap, Users, CheckCircle, Play, Clock, BookOpen } from "lucide-react";
+import { Activity, Calendar, Target, Zap, CheckCircle, Play, Clock, ExternalLink, BookOpen } from "lucide-react";
 import MedicalDisclaimer from "@/components/ui/medical-disclaimer";
 import Image from "next/image";
+import Link from "next/link";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+
+type CategoryId = "all" | "cardio" | "strength" | "recovery" | "metabolism";
+
+const CATEGORY_IDS: readonly CategoryId[] = ["all", "cardio", "strength", "recovery", "metabolism"];
 
 export default function ProtocolsPage() {
+  const { lang } = useLanguage();
+  const isEn = lang === "en";
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId>("all");
+
+  const categoryLabels: Record<CategoryId, string> = {
+    all: isEn ? "All" : "Todos",
+    cardio: isEn ? "Cardio" : "Cardio",
+    strength: isEn ? "Strength" : "Fuerza",
+    recovery: isEn ? "Recovery" : "Recuperación",
+    metabolism: isEn ? "Metabolism" : "Metabolismo",
+  };
+
   const protocols = [
     {
       id: 1,
-      icon: <Activity className="h-6 w-6" />,
-      title: "Zone 2 Cardio Foundation",
-      description: "The foundation of healthy metabolism. 8-week protocol to build aerobic capacity and mitochondrial health.",
+      icon: <Activity className="h-5 w-5 text-[#b42c3c]" />,
+      title: isEn ? "Aerobic cardiovascular base (Zone 2)" : "Base cardiovascular aeróbica (Zona 2)",
+      description: isEn
+        ? "Progressive 8-week guide to build sustainable aerobic capacity and improve cardiorespiratory efficiency."
+        : "Guía progresiva de 8 semanas para construir capacidad aeróbica sostenible y mejorar tu eficiencia cardiorrespiratoria.",
       image: "/images/protocols-medical.jpg",
-      duration: "8 weeks",
-      level: "Foundational",
-      category: "Cardio",
-      equipment: ["Stationary bike", "Heart rate monitor"],
-      frequency: "4-5 days/week",
-      benefits: ["Longevity", "Cardiovascular health", "Recovery", "Energy"],
-      protocol: "zone2-foundation",
-      stats: [
-        { metric: "Aerobic capacity", improvement: "+35%" },
-        { metric: "Mitochondrial efficiency", improvement: "+45%" },
-        { metric: "Recovery", improvement: "+60%" }
-      ],
-      color: "from-blue-500 to-indigo-600"
+      duration: isEn ? "8 weeks" : "8 semanas",
+      level: isEn ? "Foundational" : "Fundamental",
+      categoryId: "cardio" as CategoryId,
+      equipment: isEn
+        ? ["Brisk walking / cycling", "Optional heart-rate strap"]
+        : ["Caminata rápida / bicicleta", "Monitor de pulso opcional"],
+      frequency: isEn ? "3–5 days/week" : "3–5 días/semana",
+      benefits: isEn
+        ? ["Aerobic capacity", "Endurance", "Recovery", "Vascular health"]
+        : ["Capacidad aeróbica", "Resistencia", "Recuperación", "Salud vascular"],
+      evidenceLabel: "Mandsager et al., JAMA Netw Open 2018 (PMID 30646252)",
+      evidenceNote: isEn
+        ? "Higher cardiorespiratory fitness associates with lower mortality across 122,007 adults."
+        : "Mayor aptitud cardiorrespiratoria se asocia con menor mortalidad en 122,007 adultos.",
+      evidenceUrl: "https://pubmed.ncbi.nlm.nih.gov/30646252/",
     },
     {
       id: 2,
-      icon: <Target className="h-6 w-6" />,
-      title: "Muscle Building 40+",
-      description: "Intelligent muscle building after 40. Sarcopenia prevention and hormonal optimization.",
+      icon: <Target className="h-5 w-5 text-[#9f1239]" />,
+      title: isEn ? "Strength building 40+" : "Construcción de fuerza 40+",
+      description: isEn
+        ? "Progressive resistance training designed to preserve muscle mass, joint stability, and functional autonomy."
+        : "Entrenamiento de resistencia progresivo orientado a preservar masa muscular, estabilidad y autonomía funcional.",
       image: "/images/pillars-strength.jpg",
-      duration: "12 weeks",
-      level: "Intermediate",
-      category: "Strength",
-      equipment: ["Free weights", "Resistance bands", "Machines"],
-      frequency: "3-4 days/week",
-      benefits: ["Muscle mass", "Bone density", "Metabolism", "Hormones"],
-      protocol: "muscle-building-40",
-      stats: [
-        { metric: "Lean mass", improvement: "+8%" },
-        { metric: "Functional strength", improvement: "+25%" },
-        { metric: "Free testosterone", improvement: "+30%" }
-      ],
-      color: "from-emerald-500 to-green-600"
+      duration: isEn ? "12 weeks" : "12 semanas",
+      level: isEn ? "Intermediate" : "Intermedio",
+      categoryId: "strength" as CategoryId,
+      equipment: isEn
+        ? ["Dumbbells / barbells", "Resistance bands", "Bodyweight"]
+        : ["Mancuernas / barras", "Bandas de resistencia", "Peso corporal"],
+      frequency: isEn ? "2–4 days/week" : "2–4 días/semana",
+      benefits: isEn
+        ? ["Muscle mass", "Functional strength", "Bone density", "Mobility"]
+        : ["Masa muscular", "Fuerza funcional", "Densidad ósea", "Movilidad"],
+      evidenceLabel: "Momma et al., Br J Sports Med 2022 (PMID 35228201)",
+      evidenceNote: isEn
+        ? "30–60 min/week associates with 10–17% lower risk of all-cause mortality and diabetes."
+        : "30–60 min/sem se asocian con 10–17% menor riesgo de mortalidad y diabetes.",
+      evidenceUrl: "https://pubmed.ncbi.nlm.nih.gov/35228201/",
     },
     {
       id: 3,
-      icon: <Calendar className="h-6 w-6" />,
-      title: "Sleep Optimization Protocol",
-      description: "Maximize the 5 phases of sleep to optimize growth hormones and cellular recovery.",
+      icon: <Calendar className="h-5 w-5 text-[#b42c3c]" />,
+      title: isEn ? "Sleep hygiene & consistency" : "Higiene y consistencia del sueño",
+      description: isEn
+        ? "6-week daily structure focused on morning light, regular bedtimes, and a stable 7–8 hour sleep window."
+        : "Estructura diaria de 6 semanas enfocada en luz matutina, horario regular y una ventana nocturna estable de 7–8 horas.",
       image: "/images/recovery-therapy.jpg",
-      duration: "6 weeks",
-      level: "All levels",
-      category: "Recovery",
-      equipment: ["Sleep monitor", "Targeted supplementation"],
-      frequency: "Daily",
-      benefits: ["Recovery", "Hormones", "Cognition", "Energy"],
-      protocol: "sleep-optimization",
-      stats: [
-        { metric: "Deep sleep", improvement: "+55%" },
-        { metric: "Nightly GH", improvement: "+40%" },
-        { metric: "Cognitive function", improvement: "+30%" }
-      ],
-      color: "from-purple-500 to-pink-600"
+      duration: isEn ? "6 weeks" : "6 semanas",
+      level: isEn ? "All levels" : "Todos los niveles",
+      categoryId: "recovery" as CategoryId,
+      equipment: isEn
+        ? ["Routine alarm", "Cool, dark bedroom"]
+        : ["Alarma de rutina", "Entorno fresco y oscuro"],
+      frequency: isEn ? "Daily" : "Diario",
+      benefits: isEn
+        ? ["Circadian regularity", "Recovery", "Daytime energy", "Focus"]
+        : ["Regularidad circadiana", "Recuperación", "Energía diurna", "Foco"],
+      evidenceLabel: "Cappuccio et al., Sleep 2010 (PMID 20469800)",
+      evidenceNote: isEn
+        ? "Meta-analysis of >1.3M adults: <6 h or >9 h sleep associates with higher relative risk."
+        : "Meta-análisis de >1.3M personas: <6 h o >9 h se asocian con mayor riesgo relativo.",
+      evidenceUrl: "https://pubmed.ncbi.nlm.nih.gov/20469800/",
     },
     {
       id: 4,
-      icon: <Zap className="h-6 w-6" />,
-      title: "Metabolic Reset",
-      description: "Reset your metabolism in 30 days. Intensive protocol for insulin sensitivity and metabolic flexibility.",
+      icon: <Zap className="h-5 w-5 text-[#9f1239]" />,
+      title: isEn ? "Metabolic & waist tracking" : "Seguimiento metabólico y cintura",
+      description: isEn
+        ? "30-day habit plan to log central measurements, prioritize protein and fiber, and prepare questions for your physician."
+        : "Plan de hábitos de 30 días para registrar medidas centrales, alimentación basada en proteína y fibra, y preparar preguntas para tu médico.",
       image: "/images/hormones-balance.jpg",
-      duration: "30 days",
-      level: "Advanced",
-      category: "Metabolism",
-      equipment: ["Glucose meter", "Measuring tape", "Tracking app"],
-      frequency: "Daily",
-      benefits: ["Weight", "Energy", "Mental clarity", "Longevity"],
-      protocol: "metabolic-reset",
-      stats: [
-        { metric: "Insulin sensitivity", improvement: "+70%" },
-        { metric: "Metabolic flexibility", improvement: "+85%" },
-        { metric: "Visceral fat", improvement: "-25%" }
-      ],
-      color: "from-orange-500 to-red-600"
-    }
+      duration: isEn ? "30 days" : "30 días",
+      level: isEn ? "Intermediate" : "Intermedio",
+      categoryId: "metabolism" as CategoryId,
+      equipment: isEn
+        ? ["Measuring tape", "Suggested medical blood panel"]
+        : ["Cinta métrica", "Analítica médica sugerida"],
+      frequency: isEn ? "Daily" : "Diario",
+      benefits: isEn
+        ? ["Waist tracking", "Steady energy", "Data clarity"]
+        : ["Control de cintura", "Estabilidad energética", "Claridad de datos"],
+      evidenceLabel: "Jayedi et al., BMJ 2020 (PMID 32967840)",
+      evidenceNote: isEn
+        ? "72 cohorts: central adiposity associates with mortality even after adjusting for BMI."
+        : "72 cohortes: la adiposidad central se asocia con mortalidad incluso ajustando por IMC.",
+      evidenceUrl: "https://pubmed.ncbi.nlm.nih.gov/32967840/",
+    },
   ];
 
+  const filtered =
+    selectedCategory === "all"
+      ? protocols
+      : protocols.filter((p) => p.categoryId === selectedCategory);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-muted/20">
-      {/* Hero Section */}
-      <section className="py-16 md:py-24">
+    <div className="min-h-screen bg-[#fdfbf9] text-[#1c1917]">
+      <section className="py-24 md:py-28">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-6 max-w-4xl mx-auto">
-            <Badge variant="secondary" className="text-sm px-4 py-2">
-              Evidence-Based Protocols
-            </Badge>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
-              Medicine 3.0 
-              <span className="bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
-                {" "}Protocols
+          <div className="text-center space-y-5 max-w-4xl mx-auto mt-4">
+            <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#9f1239]">
+              {isEn ? "Educational protocols" : "Protocolos educativos"}
+            </p>
+            <h1 className="text-4xl md:text-6xl font-light tracking-[-0.03em]">
+              {isEn ? "Practical guides for " : "Guías prácticas de "}
+              <span className="headline-brand-gradient font-normal">
+                {isEn ? "Medicine 3.0" : "Medicina 3.0"}
               </span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Protocols tested on 5,000+ users. 
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400"> Measurable results</span> 
-              with real biomarker data.
+            <p className="text-lg md:text-xl text-[#57534e] max-w-3xl mx-auto leading-relaxed">
+              {isEn
+                ? "Simple frameworks aligned with peer-reviewed literature — practical, measurable, and directly linked to PubMed."
+                : "Estructuras simples alineadas con la literatura revisada por pares —prácticas, medibles y enlazadas directamente a PubMed."}
             </p>
-            <div className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+            <div className="flex flex-wrap justify-center gap-6 text-sm text-[#57534e]">
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500" />
-                Evidence-based
+                <CheckCircle className="h-4 w-4 text-[#b42c3c]" />
+                {isEn ? "Verifiable PubMed references" : "Referencias verificables en PubMed"}
               </div>
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-blue-500" />
-                5,000+ users
-              </div>
-              <div className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-purple-500" />
-                Scientific studies
+                <BookOpen className="h-4 w-4 text-[#b42c3c]" />
+                {isEn ? "4 foundational guides" : "4 guías fundamentales"}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Protocol Filter */}
-      <section className="py-8">
+      <section className="pb-8">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center gap-3">
-            <Badge variant="outline" className="px-4 py-2 hover:bg-muted transition-colors cursor-pointer">
-              All (4)
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 hover:bg-muted transition-colors cursor-pointer">
-              Cardio (1)
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 hover:bg-muted transition-colors cursor-pointer">
-              Strength (1)
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 hover:bg-muted transition-colors cursor-pointer">
-              Recovery (1)
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 hover:bg-muted transition-colors cursor-pointer">
-              Metabolism (1)
-            </Badge>
+          <div className="flex flex-wrap justify-center gap-2">
+            {CATEGORY_IDS.map((categoryId) => {
+              const count =
+                categoryId === "all"
+                  ? protocols.length
+                  : protocols.filter((p) => p.categoryId === categoryId).length;
+              const active = selectedCategory === categoryId;
+              return (
+                <button
+                  key={categoryId}
+                  type="button"
+                  onClick={() => setSelectedCategory(categoryId)}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+                    active
+                      ? "bg-gradient-to-r from-[#b42c3c] to-[#881337] text-white"
+                      : "bg-white border border-stone-200 text-[#44403c] hover:border-[#b42c3c] hover:text-[#9f1239]"
+                  }`}
+                >
+                  {categoryLabels[categoryId]} ({count})
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Protocols Grid */}
-      <section className="py-16">
+      <section className="py-12 pb-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-2">
-            {protocols.map((protocol) => (
-              <Card 
+            {filtered.map((protocol) => (
+              <Card
                 key={protocol.id}
-                className="group overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500"
-                style={{ 
-                  animationDelay: `${protocol.id * 150}ms`,
-                  animation: 'fadeInUp 0.6s ease-out forwards'
-                }}
+                className="group overflow-hidden border border-stone-200 bg-white shadow-sm hover:shadow-md transition-shadow duration-300"
               >
-                {/* Protocol Header */}
-                <div className="relative h-48 overflow-hidden">
+                <div className="relative h-52 overflow-hidden">
                   <Image
                     src={protocol.image}
                     alt={protocol.title}
                     fill
-                    className="object-cover group-hover:scale-110 transition-transform duration-700"
+                    className="object-cover group-hover:scale-105 transition-transform duration-700"
                     sizes="(max-width: 768px) 100vw, 50vw"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
-                  
-                  {/* Protocol Badge */}
-                  <div className="absolute top-4 left-4">
-                    <Badge className={`bg-gradient-to-r ${protocol.color} text-white text-xs font-medium`}>
-                      {protocol.level}
-                    </Badge>
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-stone-950/20 to-transparent" />
+                  <div className="absolute top-4 left-4 text-xs font-semibold text-white">
+                    {protocol.level} · {categoryLabels[protocol.categoryId]}
                   </div>
-                  
-                  {/* Category Badge */}
-                  <div className="absolute top-4 right-4">
-                    <Badge variant="secondary" className="bg-white/90 backdrop-blur-sm text-xs">
-                      {protocol.category}
-                    </Badge>
-                  </div>
-
-                  {/* Protocol Icon */}
-                  <div className="absolute bottom-4 left-4">
-                    <div className={`p-3 bg-white/90 backdrop-blur-sm rounded-xl shadow-lg`}>
-                      <div className={`bg-gradient-to-r ${protocol.color} bg-clip-text text-transparent`}>
-                        {protocol.icon}
-                      </div>
-                    </div>
+                  <div className="absolute bottom-4 left-4 p-2.5 bg-white/95 rounded-xl shadow-sm">
+                    {protocol.icon}
                   </div>
                 </div>
 
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-xl font-bold">{protocol.title}</CardTitle>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {protocol.description}
-                  </p>
-                  
-                  {/* Protocol Meta */}
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground pt-2">
-                    <div className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-xl font-medium text-[#1c1917]">
+                    {protocol.title}
+                  </CardTitle>
+                  <p className="text-sm text-[#44403c] leading-relaxed">{protocol.description}</p>
+                  <div className="flex items-center gap-4 text-xs text-[#57534e] pt-2">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5 text-[#b42c3c]" />
                       {protocol.duration}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Users className="h-3 w-3" />
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Target className="h-3.5 w-3.5 text-[#b42c3c]" />
                       {protocol.frequency}
-                    </div>
+                    </span>
                   </div>
                 </CardHeader>
 
                 <CardContent className="space-y-4">
-                  {/* Equipment */}
-                  <div>
-                    <h4 className="font-semibold text-sm mb-2">Required Equipment:</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {protocol.equipment.map((item, index) => (
-                        <Badge key={index} variant="outline" className="text-xs">
-                          {item}
-                        </Badge>
-                      ))}
-                    </div>
+                  <div className="text-xs text-[#57534e]">
+                    <span className="font-semibold text-[#1c1917]">
+                      {isEn ? "Equipment: " : "Equipo: "}
+                    </span>
+                    {protocol.equipment.join(" · ")}
                   </div>
 
-                  {/* Benefits */}
-                  <div>
-                    <h4 className="font-semibold text-sm mb-2">Benefits:</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {protocol.benefits.map((benefit, index) => (
-                        <Badge key={index} className="text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">
-                          {benefit}
-                        </Badge>
-                      ))}
-                    </div>
+                  <div className="text-xs text-[#57534e]">
+                    <span className="font-semibold text-[#1c1917]">
+                      {isEn ? "Focus: " : "Enfoque: "}
+                    </span>
+                    {protocol.benefits.join(" · ")}
                   </div>
 
-                  {/* Stats */}
-                  <div className="bg-muted/50 rounded-lg p-3 space-y-2">
-                    <h4 className="font-semibold text-sm flex items-center gap-2">
-                      <Target className="h-4 w-4 text-emerald-600" />
-                       Typical Results:
-                    </h4>
-                    <div className="grid grid-cols-3 gap-2 text-xs">
-                      {protocol.stats.map((stat, index) => (
-                        <div key={index} className="text-center">
-                          <div className="font-bold text-emerald-600">{stat.improvement}</div>
-                          <div className="text-muted-foreground">{stat.metric}</div>
-                        </div>
-                      ))}
-                    </div>
+                  <div className="bg-rose-50/50 border border-stone-200 rounded-xl p-3.5 space-y-1.5">
+                    <p className="text-xs text-[#44403c]">{protocol.evidenceNote}</p>
+                    <a
+                      href={protocol.evidenceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#9f1239] hover:underline"
+                    >
+                      <span>{protocol.evidenceLabel}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
                   </div>
 
-                  {/* Action Button */}
-                  <a href="/assessment">
-                    <Button className={`w-full bg-gradient-to-r ${protocol.color} hover:opacity-90 transition-all duration-300 group-hover:scale-105`}>
+                  <Link href="/assessment" className="block">
+                    <Button className="w-full rounded-full bg-gradient-to-r from-[#b42c3c] to-[#881337] text-white hover:opacity-95">
                       <Play className="h-4 w-4 mr-2" />
-                      Start Protocol
+                      {isEn ? "Assess this habit" : "Evaluar este hábito"}
                     </Button>
-                  </a>
+                  </Link>
                 </CardContent>
               </Card>
             ))}
@@ -274,34 +274,33 @@ export default function ProtocolsPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 bg-muted/50">
+      <section className="py-16 bg-white border-t border-stone-200">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-6 max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold">
-              Personalized Protocols for You
+          <div className="text-center space-y-5 max-w-3xl mx-auto">
+            <h2 className="text-3xl font-light tracking-[-0.02em] text-[#1c1917]">
+              {isEn ? "Start with your current priority" : "Empieza con tu prioridad actual"}
             </h2>
-            <p className="text-lg text-muted-foreground">
-              Every person is unique. Get a free assessment and personalized protocols 
-              based on your biomarkers and specific goals.
+            <p className="text-base text-[#57534e]">
+              {isEn
+                ? "Take the free educational assessment to identify which habit to tackle first with your doctor."
+                : "Realiza la evaluación educativa gratuita para identificar qué hábito conviene abordar primero junto a tu médico."}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="/assessment">
-                <Button size="lg" className="bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-lg px-8 py-3 shadow-lg hover:shadow-xl transition-all duration-300">
-                  Free Assessment
+              <Link href="/assessment">
+                <Button size="lg" className="rounded-full bg-gradient-to-r from-[#b42c3c] to-[#881337] text-white px-8 hover:opacity-95">
+                  {isEn ? "Free assessment" : "Evaluación gratuita"}
                 </Button>
-              </a>
-              <a href="/protocols">
-                <Button variant="outline" size="lg" className="text-lg px-8 py-3 border-2 hover:bg-muted transition-all duration-300">
-                  View All Protocols
+              </Link>
+              <Link href="/research">
+                <Button variant="outline" size="lg" className="rounded-full border-stone-300 text-[#1c1917] px-8 hover:border-[#b42c3c] hover:text-[#9f1239]">
+                  {isEn ? "Browse PubMed sources" : "Ver fuentes en PubMed"}
                 </Button>
-              </a>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Disclaimer */}
       <section className="py-8">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <MedicalDisclaimer />

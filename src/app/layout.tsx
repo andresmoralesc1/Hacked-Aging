@@ -1,31 +1,36 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import { WebVitals } from "@/components/web-vitals";
 import { ToastProvider } from "@/components/ui/toast";
+import { LanguageProvider } from "@/components/i18n/LanguageProvider";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { ErrorBoundary } from "@/components/auth/ErrorBoundary";
 
-const inter = Inter({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap", // Prevent FOIT (Flash of Invisible Text)
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
   preload: true,
 });
 
 export const metadata: Metadata = {
-  title: "Hacked Aging - Science-Backed Longevity for High-Performance 40+",
-  description: "AI-powered longevity platform founded by Andrés Morales (AI & Automation Expert). Translating Medicine 3.0 breakthroughs into accessible daily protocols for adults over 40.",
-  keywords: "longevity, health over 40, medicine 3.0, biohacking, performance optimization, AI automation, Andrés Morales",
-  authors: [
-    { name: "Andrés Morales", url: "https://linkedin.com/in/andresmoralesc1" },
-  ],
+  title: "Hacked Aging — Longevidad Basada en Ciencia para Mayores de 40",
+  description:
+    "Deja de adivinar y empieza a medir. Traducimos estudios revisados por pares de Medicina 3.0 en protocolos diarios para cuidar tus biomarcadores y envejecer con salud después de los 40.",
+  keywords:
+    "longevidad, evaluación de longevidad, salud mayores de 40, medicina 3.0, VO2max, HRV, fuerza muscular, sueño, Hacked Aging",
+  authors: [{ name: "Andrés Morales", url: "https://linkedin.com/in/andresmoralesc1" }],
   creator: "Andrés Morales",
   publisher: "Hacked Aging",
   metadataBase: new URL("https://hacked-aging.vercel.app"),
   openGraph: {
-    title: "Hacked Aging - Science-Backed Longevity for High-Performance 40+",
-    description: "AI-powered longevity platform founded by Andrés Morales. Translating Medicine 3.0 into accessible daily protocols for adults over 40.",
+    title: "Hacked Aging — Longevidad Basada en Ciencia para Mayores de 40",
+    description:
+      "Traducimos la ciencia de Medicina 3.0 en protocolos claros para evaluar tus hábitos, priorizar tus 4 pilares y envejecer con salud.",
     url: "https://hacked-aging.vercel.app",
     siteName: "Hacked Aging",
     images: [
@@ -33,18 +38,18 @@ export const metadata: Metadata = {
         url: "/images/pexels-longevity.jpg",
         width: 1200,
         height: 800,
-        alt: "Hacked Aging - Expert Longevity Platform",
+        alt: "Hacked Aging — Optimización de Longevidad 40+",
       },
     ],
-    locale: "en_US",
+    locale: "es_ES",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hacked Aging - Science-Backed Longevity",
-    description: "AI-powered longevity platform by Andrés Morales. Translating Medicine 3.0 into accessible daily protocols.",
+    title: "Hacked Aging — Longevidad Basada en Ciencia para 40+",
+    description:
+      "Protocolos de Medicina 3.0, evaluaciones gratuitas y laboratorio de recuperación para adultos mayores de 40.",
     images: ["/images/pexels-longevity.jpg"],
-    creator: "@hackedaging",
   },
   robots: {
     index: true,
@@ -59,48 +64,42 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: "#fdfbf9",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <head>
-        {/* Preconnect to external domains */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-
-        {/* Prefetch critical routes */}
-        <link rel="prefetch" href="/assessment" />
-        <link rel="prefetch" href="/protocols" />
-
-        {/* Viewport optimization */}
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
-
-        {/* Theme color for mobile browsers */}
-        <meta name="theme-color" content="#10b981" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-      </head>
-      <body className={`${inter.variable} font-sans antialiased`}>
-        <ToastProvider>
-          <WebVitals />
-          {/* Skip to main content link for accessibility */}
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
-          >
-            Skip to main content
-          </a>
-          <div className="min-h-screen flex flex-col">
-            <Navbar />
-            <main id="main-content" className="flex-1" role="main">
-              {children}
-            </main>
-            <Footer />
-          </div>
-        </ToastProvider>
+    <html lang="es" className={plusJakartaSans.variable}>
+      <body className="font-sans antialiased bg-[#fdfbf9] text-[#1c1917] selection:bg-rose-200 selection:text-[#1c1917]">
+        <LanguageProvider>
+          <AuthProvider>
+            <ToastProvider>
+              <WebVitals />
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-[#b42c3c] focus:text-white focus:rounded-full focus:text-sm focus:outline-none focus:ring-2 focus:ring-[#881337]"
+              >
+                Saltar al contenido principal
+              </a>
+              <div className="min-h-screen flex flex-col">
+                <Navbar />
+                <main id="main-content" className="flex-1" role="main">
+                  <ErrorBoundary>{children}</ErrorBoundary>
+                </main>
+                <Footer />
+              </div>
+            </ToastProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

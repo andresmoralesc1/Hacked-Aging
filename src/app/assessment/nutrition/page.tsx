@@ -1,20 +1,30 @@
+import type { Metadata } from "next";
+import AssessmentPageShell from "@/components/assessment/assessment-page-shell";
 import NutritionAssessment from "@/components/assessment/nutrition-assessment";
+
+export const metadata: Metadata = {
+  title: "Evaluación de Perfil Nutricional | Hacked Aging",
+  description:
+    "Analiza tus hábitos alimentarios y recibe recomendaciones nutricionales enfocadas en longevidad y salud metabólica.",
+};
 
 export default function NutritionAssessmentPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50 dark:from-gray-900 dark:to-gray-800">
-      <div className="container mx-auto py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-4">
-            Nutrition Profile Assessment
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Analyze your dietary habits and discover personalized nutrition recommendations
-          </p>
-        </div>
-
-        <NutritionAssessment />
-      </div>
-    </div>
+    <AssessmentPageShell
+      eyebrow={{
+        es: "Medicina 3.0 · Nutrición y Metabolismo",
+        en: "Medicine 3.0 · Nutrition & Metabolism",
+      }}
+      title={{
+        es: "Evaluación de Perfil Nutricional",
+        en: "Nutrition Profile Assessment",
+      }}
+      description={{
+        es: "Analiza tus hábitos diarios de alimentación y descubre recomendaciones personalizadas para tu salud metabólica.",
+        en: "Evaluate your daily eating patterns and discover practical adjustments to support metabolic health.",
+      }}
+    >
+      <NutritionAssessment />
+    </AssessmentPageShell>
   );
 }

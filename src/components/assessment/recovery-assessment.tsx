@@ -1,290 +1,370 @@
 "use client";
 
-import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import React, { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle, Circle, Battery, Heart, Moon, Utensils } from 'lucide-react';
+import { Circle, Battery, Heart, Moon, Utensils } from "lucide-react";
 import EmailCollection from "@/components/assessment/email-collection";
+import AssessmentResults from "@/components/assessment/assessment-results";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { useAssessmentPersistence } from "@/components/assessment/useAssessmentPersistence";
+import { auth } from "@/lib/firebase";
 
-interface Question {
+type CategoryId = "sleep" | "physical" | "mental" | "nutrition";
+
+interface LocalizedQuestion {
   id: number;
-  category: string;
-  question: string;
-  options: { text: string; score: number }[];
+  categoryId: CategoryId;
+  question: { es: string; en: string };
+  options: { text: { es: string; en: string }; score: number }[];
   icon: React.ReactNode;
 }
 
-const questions: Question[] = [
+const CATEGORY_LABELS: Record<CategoryId, { es: string; en: string }> = {
+  sleep: { es: "Calidad de sueño", en: "Sleep quality" },
+  physical: { es: "Recuperación física", en: "Physical recovery" },
+  mental: { es: "Recuperación mental", en: "Mental recovery" },
+  nutrition: { es: "Nutrición", en: "Nutrition" },
+};
+
+const QUESTIONS: LocalizedQuestion[] = [
   {
     id: 1,
-    category: "Sleep Quality",
-    question: "How refreshed do you feel when you wake up?",
+    categoryId: "sleep",
+    question: {
+      es: "¿Qué tan descansado te sientes al despertar?",
+      en: "How rested do you feel when you wake up?",
+    },
     options: [
-      { text: "Exhausted, struggle to get out of bed", score: 0 },
-      { text: "Somewhat tired, need coffee immediately", score: 2 },
-      { text: "Fairly refreshed, ready within 30 min", score: 4 },
-      { text: "Fully energized and ready to start the day", score: 5 }
+      { text: { es: "Agotado, me cuesta mucho levantarme", en: "Exhausted, very hard to get up" }, score: 0 },
+      { text: { es: "Algo cansado, necesito café de inmediato", en: "Somewhat tired, need coffee right away" }, score: 2 },
+      { text: { es: "Bastante recuperado en 30 minutos", en: "Fairly refreshed within 30 minutes" }, score: 4 },
+      { text: { es: "Con plena energía desde el primer minuto", en: "Fully energized right away" }, score: 5 },
     ],
-    icon: <Moon className="h-5 w-5" />
+    icon: <Moon className="h-4 w-4 text-[#b42c3c]" />,
   },
   {
     id: 2,
-    category: "Physical Recovery",
-    question: "How long does it take you to recover from intense exercise?",
+    categoryId: "physical",
+    question: {
+      es: "¿Cuánto tardas en recuperarte tras un entrenamiento intenso?",
+      en: "How long does it take to recover after an intense workout?",
+    },
     options: [
-      { text: "3+ days, significant soreness", score: 0 },
-      { text: "2-3 days, moderate soreness", score: 2 },
-      { text: "1-2 days, mild soreness", score: 4 },
-      { text: "Less than 24 hours, minimal soreness", score: 5 }
+      { text: { es: "3 o más días con molestia alta", en: "3+ days with high soreness" }, score: 0 },
+      { text: { es: "2–3 días con molestia moderada", en: "2–3 days with moderate soreness" }, score: 2 },
+      { text: { es: "1–2 días con molestia leve", en: "1–2 days with mild soreness" }, score: 4 },
+      { text: { es: "Menos de 24 horas", en: "Under 24 hours" }, score: 5 },
     ],
-    icon: <Battery className="h-5 w-5" />
+    icon: <Battery className="h-4 w-4 text-[#b42c3c]" />,
   },
   {
     id: 3,
-    category: "Physical Recovery",
-    question: "Do you experience muscle or joint pain regularly?",
+    categoryId: "physical",
+    question: {
+      es: "¿Presentas dolor muscular o articular con frecuencia?",
+      en: "How often do you experience muscle or joint aches?",
+    },
     options: [
-      { text: "Yes, daily chronic pain", score: 0 },
-      { text: "Frequently, several times per week", score: 1 },
-      { text: "Occasionally, mild discomfort", score: 3 },
-      { text: "Rarely or never", score: 5 }
+      { text: { es: "Sí, dolor crónico diario", en: "Yes, chronic daily pain" }, score: 0 },
+      { text: { es: "Varias veces por semana", en: "Several times a week" }, score: 1 },
+      { text: { es: "Ocasionalmente, molestia leve", en: "Occasionally, mild discomfort" }, score: 3 },
+      { text: { es: "Rara vez o nunca", en: "Rarely or never" }, score: 5 },
     ],
-    icon: <Battery className="h-5 w-5" />
+    icon: <Battery className="h-4 w-4 text-[#b42c3c]" />,
   },
   {
     id: 4,
-    category: "Mental Recovery",
-    question: "How quickly can you bounce back from stressful events?",
+    categoryId: "mental",
+    question: {
+      es: "¿Qué tan rápido te recuperas después de eventos estresantes?",
+      en: "How quickly do you bounce back after stressful events?",
+    },
     options: [
-      { text: "Takes days to weeks", score: 0 },
-      { text: "Takes 1-2 days", score: 2 },
-      { text: "Within a few hours", score: 4 },
-      { text: "Almost immediately", score: 5 }
+      { text: { es: "Me toma días o semanas", en: "It takes days or weeks" }, score: 0 },
+      { text: { es: "1–2 días", en: "1–2 days" }, score: 2 },
+      { text: { es: "Unas pocas horas", en: "A few hours" }, score: 4 },
+      { text: { es: "Casi de inmediato", en: "Almost immediately" }, score: 5 },
     ],
-    icon: <Heart className="h-5 w-5" />
+    icon: <Heart className="h-4 w-4 text-[#b42c3c]" />,
   },
   {
     id: 5,
-    category: "Mental Recovery",
-    question: "How often do you take mental breaks during the day?",
+    categoryId: "mental",
+    question: {
+      es: "¿Con qué frecuencia haces pausas mentales durante el día?",
+      en: "How often do you take intentional mental breaks during the day?",
+    },
     options: [
-      { text: "Never, constant work/stress", score: 0 },
-      { text: "Rarely, only when forced", score: 1 },
-      { text: "Sometimes, a few short breaks", score: 3 },
-      { text: "Regularly, scheduled breaks throughout", score: 5 }
+      { text: { es: "Nunca", en: "Never" }, score: 0 },
+      { text: { es: "Rara vez, solo por obligación", en: "Rarely, only when forced" }, score: 1 },
+      { text: { es: "A veces, pausas breves", en: "Sometimes, brief breaks" }, score: 3 },
+      { text: { es: "Regularmente, programadas", en: "Regularly, scheduled into my day" }, score: 5 },
     ],
-    icon: <Heart className="h-5 w-5" />
+    icon: <Heart className="h-4 w-4 text-[#b42c3c]" />,
   },
   {
     id: 6,
-    category: "Nutrition",
-    question: "Do you prioritize protein intake after exercise?",
+    categoryId: "nutrition",
+    question: {
+      es: "¿Priorizas el consumo de proteína tras entrenar?",
+      en: "Do you prioritize protein intake after training?",
+    },
     options: [
-      { text: "Never think about it", score: 0 },
-      { text: "Sometimes, inconsistent", score: 2 },
-      { text: "Usually, within a few hours", score: 4 },
-      { text: "Always, within 30-60 minutes", score: 5 }
+      { text: { es: "Nunca lo considero", en: "I never think about it" }, score: 0 },
+      { text: { es: "A veces, de forma irregular", en: "Sometimes, inconsistently" }, score: 2 },
+      { text: { es: "Casi siempre en pocas horas", en: "Most times within a few hours" }, score: 4 },
+      { text: { es: "Siempre, dentro de 30–60 minutos", en: "Always, within 30–60 minutes" }, score: 5 },
     ],
-    icon: <Utensils className="h-5 w-5" />
+    icon: <Utensils className="h-4 w-4 text-[#b42c3c]" />,
   },
   {
     id: 7,
-    category: "Sleep Quality",
-    question: "Do you use recovery techniques (stretching, foam rolling, ice baths)?",
+    // Fixed business logic bug: active recovery modalities belong to "physical", not "sleep".
+    categoryId: "physical",
+    question: {
+      es: "¿Utilizas técnicas de recuperación activa (estiramiento, sauna, frío)?",
+      en: "Do you use active recovery habits (stretching, sauna, cold exposure)?",
+    },
     options: [
-      { text: "Never", score: 0 },
-      { text: "Rarely, only when in pain", score: 1 },
-      { text: "Sometimes, 1-2x per week", score: 3 },
-      { text: "Regularly, part of my routine", score: 5 }
+      { text: { es: "Nunca", en: "Never" }, score: 0 },
+      { text: { es: "Solo cuando siento dolor", en: "Only when sore or in pain" }, score: 1 },
+      { text: { es: "1–2 veces por semana", en: "1–2 times per week" }, score: 3 },
+      { text: { es: "Regularmente en mi rutina", en: "Regularly in my routine" }, score: 5 },
     ],
-    icon: <Moon className="h-5 w-5" />
-  }
+    icon: <Battery className="h-4 w-4 text-[#b42c3c]" />,
+  },
 ];
 
+function computeScoresById(answersList: number[]): Record<string, number> {
+  const totals: Partial<Record<CategoryId, number>> = {};
+  const maxTotals: Partial<Record<CategoryId, number>> = {};
+
+  QUESTIONS.forEach((q, index) => {
+    totals[q.categoryId] = (totals[q.categoryId] ?? 0) + (answersList[index] ?? 0);
+    maxTotals[q.categoryId] = (maxTotals[q.categoryId] ?? 0) + 5;
+  });
+
+  const percentages: Record<string, number> = {};
+  (Object.keys(totals) as CategoryId[]).forEach((id) => {
+    percentages[id] = Math.round(((totals[id] ?? 0) / (maxTotals[id] ?? 1)) * 100);
+  });
+  return percentages;
+}
+
+function computeTotalScore(answersList: number[]): number {
+  return Math.round(
+    (answersList.reduce((sum, score) => sum + score, 0) / (QUESTIONS.length * 5)) * 100
+  );
+}
+
 export default function RecoveryAssessment() {
+  const { lang } = useLanguage();
+  const isEn = lang === "en";
+  const {
+    user,
+    savedToAccount,
+    savingToAccount,
+    saveForCurrentUser,
+    saveGuest,
+    resetPersistence,
+  } = useAssessmentPersistence("recovery", lang);
+
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [showEmailCollection, setShowEmailCollection] = useState(false);
   const [showResults, setShowResults] = useState(false);
-  const [userEmail, setUserEmail] = useState('');
 
-  const handleAnswer = (score: number) => {
-    const newAnswers = [...answers, score];
-    setAnswers(newAnswers);
-
-    if (currentQuestion < questions.length - 1) {
-      setCurrentQuestion(currentQuestion + 1);
-    } else {
-      setShowEmailCollection(true);
-    }
-  };
-
-  const handleEmailSubmit = (email: string) => {
-    setUserEmail(email);
-    setShowEmailCollection(false);
-    setShowResults(true);
-  };
-
-  const calculateScores = () => {
-    const categoryScores: { [key: string]: number } = {};
-    const categoryTotals: { [key: string]: number } = {};
-
-    questions.forEach((q, index) => {
-      if (!categoryScores[q.category]) {
-        categoryScores[q.category] = 0;
-        categoryTotals[q.category] = 0;
+  const handleAnswer = React.useCallback(
+    (score: number) => {
+      const nextAnswers = [...answers, score];
+      setAnswers(nextAnswers);
+      if (currentQuestion < QUESTIONS.length - 1) {
+        setCurrentQuestion((prev) => prev + 1);
+      } else if (user) {
+        setShowResults(true);
+        void saveForCurrentUser({
+          totalScore: computeTotalScore(nextAnswers),
+          categoryScoresById: computeScoresById(nextAnswers),
+          answers: nextAnswers,
+        });
+      } else {
+        setShowEmailCollection(true);
       }
-      categoryScores[q.category] += answers[index];
-      categoryTotals[q.category] += 5;
-    });
+    },
+    [answers, currentQuestion, user, saveForCurrentUser]
+  );
 
-    const percentages: { [key: string]: number } = {};
-    Object.keys(categoryScores).forEach(cat => {
-      percentages[cat] = Math.round((categoryScores[cat] / categoryTotals[cat]) * 100);
-    });
+  const handleBack = React.useCallback(() => {
+    if (currentQuestion > 0) {
+      setCurrentQuestion((prev) => prev - 1);
+      setAnswers((prev) => prev.slice(0, -1));
+    }
+  }, [currentQuestion]);
 
-    return percentages;
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (showResults || showEmailCollection) return;
+      if (e.key >= "1" && e.key <= "4") {
+        const option = QUESTIONS[currentQuestion].options[parseInt(e.key, 10) - 1];
+        if (option) handleAnswer(option.score);
+      } else if (e.key === "Backspace" && currentQuestion > 0) {
+        e.preventDefault();
+        handleBack();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [currentQuestion, showResults, showEmailCollection, handleAnswer, handleBack]);
+
+  const getRecommendations = (scores: Record<string, number>) => {
+    const recs: string[] = [];
+    if ((scores.sleep ?? 100) < 60) {
+      recs.push(
+        isEn
+          ? "Prioritize a steady bedtime schedule and a calming wind-down routine."
+          : "Prioriza consistencia en tu horario nocturno y técnicas de relajación antes de dormir."
+      );
+    }
+    if ((scores.physical ?? 100) < 60) {
+      recs.push(
+        isEn
+          ? "Add active recovery days, mobility work, and rest spacing between hard sessions."
+          : "Integra días de recuperación activa, movilidad y descanso entre sesiones intensas."
+      );
+    }
+    if ((scores.mental ?? 100) < 60) {
+      recs.push(
+        isEn
+          ? "Schedule short mental reset breaks during the workday to protect autonomic balance."
+          : "Programa pausas breves durante el día para proteger tu sistema nervioso."
+      );
+    }
+    if ((scores.nutrition ?? 100) < 60) {
+      recs.push(
+        isEn
+          ? "Ensure adequate post-workout protein to support muscle repair."
+          : "Asegura un aporte adecuado de proteína después del entrenamiento."
+      );
+    }
+    return recs;
   };
 
-  const getTotalScore = () => {
-    const maxPossible = questions.length * 5;
-    const totalScore = answers.reduce((sum, score) => sum + score, 0);
-    return Math.round((totalScore / maxPossible) * 100);
-  };
-
-  const getRecommendations = (scores: { [key: string]: number }) => {
-    const recommendations = [];
-
-    if (scores["Sleep Quality"] < 60) {
-      recommendations.push("Focus on sleep consistency and quality for better recovery");
-    }
-    if (scores["Physical Recovery"] < 60) {
-      recommendations.push("Incorporate active recovery days and stretching into your routine");
-    }
-    if (scores["Mental Recovery"] < 60) {
-      recommendations.push("Practice stress management and schedule regular mental breaks");
-    }
-    if (scores["Nutrition"] < 60) {
-      recommendations.push("Optimize post-workout nutrition with adequate protein intake");
-    }
-
-    return recommendations;
-  };
+  const title = isEn ? "Recovery Profile" : "Perfil de recuperación";
 
   if (showEmailCollection) {
-    return <EmailCollection onSubmit={handleEmailSubmit} assessmentTitle="Recovery Assessment" />;
-  }
-
-  if (showResults) {
-    const scores = calculateScores();
-    const totalScore = getTotalScore();
-    const recommendations = getRecommendations(scores);
-
     return (
-      <div className="max-w-4xl mx-auto p-6">
-        <Card className="mb-8">
-          <CardHeader className="text-center">
-            <CardTitle className="text-3xl font-bold">Your Recovery Score</CardTitle>
-            <CardDescription>Personalized assessment results</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center mb-8">
-              <div className="text-6xl font-bold text-primary mb-2">{totalScore}%</div>
-              <div className="text-xl text-gray-600 dark:text-gray-300">
-                {totalScore >= 80 ? "Excellent Recovery!" :
-                 totalScore >= 60 ? "Good Recovery Capacity" :
-                 totalScore >= 40 ? "Needs Improvement" : "Requires Attention"}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              {Object.entries(scores).map(([category, score]) => (
-                <Card key={category}>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-medium capitalize">{category}</span>
-                      <span className="text-sm font-bold">{score}%</span>
-                    </div>
-                    <Progress value={score} className="h-2" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {recommendations.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-xl">Recommendations</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-3">
-                    {recommendations.map((rec, index) => (
-                      <li key={index} className="flex items-start">
-                        <CheckCircle className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
-                        <span>{rec}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            )}
-
-            <div className="mt-8 text-center">
-              <Button
-                onClick={() => window.location.href = "/protocols"}
-                className="mr-4"
-              >
-                View Protocols
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setCurrentQuestion(0);
-                  setAnswers([]);
-                  setShowEmailCollection(false);
-                  setShowResults(false);
-                  setUserEmail('');
-                }}
-              >
-                Retake Assessment
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <EmailCollection
+        onSubmit={async (email) => {
+          const totalScore = computeTotalScore(answers);
+          const categoryScoresById = computeScoresById(answers);
+          if (auth.currentUser) {
+            await saveForCurrentUser({ totalScore, categoryScoresById, answers });
+          } else {
+            await saveGuest(email, totalScore);
+          }
+          setShowEmailCollection(false);
+          setShowResults(true);
+        }}
+        assessmentTitle={title}
+      />
     );
   }
 
-  const question = questions[currentQuestion];
-  const progress = ((currentQuestion + 1) / questions.length) * 100;
+  if (showResults) {
+    const scoresById = computeScoresById(answers);
+    const totalScore = computeTotalScore(answers);
+    const localizedScores: { [key: string]: number } = {};
+    (Object.keys(scoresById) as CategoryId[]).forEach((id) => {
+      localizedScores[CATEGORY_LABELS[id][lang]] = scoresById[id] ?? 0;
+    });
+    return (
+      <AssessmentResults
+        title={title}
+        totalScore={totalScore}
+        categoryScores={localizedScores}
+        recommendations={getRecommendations(scoresById)}
+        savedToAccount={savedToAccount}
+        savingToAccount={savingToAccount}
+        onSaveToAccount={async () => {
+          await saveForCurrentUser({
+            totalScore,
+            categoryScoresById: scoresById,
+            answers,
+          });
+        }}
+        onRetake={() => {
+          setCurrentQuestion(0);
+          setAnswers([]);
+          setShowEmailCollection(false);
+          setShowResults(false);
+          resetPersistence();
+        }}
+      />
+    );
+  }
+
+  const question = QUESTIONS[currentQuestion];
+  const progress = ((currentQuestion + 1) / QUESTIONS.length) * 100;
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <Card>
+    <div className="max-w-2xl mx-auto px-0 sm:px-4 pt-2 pb-12">
+      <Card className="overflow-hidden border border-stone-200 bg-white shadow-sm">
+        <div className="h-1 bg-gradient-to-r from-[#b42c3c] to-[#881337]" />
         <CardHeader>
-          <div className="flex justify-between items-center mb-4">
-            <span className="text-sm text-gray-500">Question {currentQuestion + 1} of {questions.length}</span>
-            <span className="text-sm font-medium capitalize">{question.category}</span>
+          <div className="flex justify-between items-center gap-2 mb-4 text-xs sm:text-sm text-[#57534e]">
+            <span>
+              {isEn
+                ? `Question ${currentQuestion + 1} of ${QUESTIONS.length}`
+                : `Pregunta ${currentQuestion + 1} de ${QUESTIONS.length}`}
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#9f1239]">
+              {question.icon}
+              {CATEGORY_LABELS[question.categoryId][lang]}
+            </span>
           </div>
-          <Progress value={progress} className="h-2 mb-4" />
-          <CardTitle className="text-xl">{question.question}</CardTitle>
+          <Progress value={progress} className="h-2.5 mb-4" />
+          <CardTitle className="text-lg sm:text-xl font-medium text-[#1c1917] leading-snug">
+            {question.question[lang]}
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-5">
           <div className="space-y-3">
             {question.options.map((option, index) => (
               <Button
                 key={index}
                 variant="outline"
-                className="w-full text-left justify-start h-auto p-4"
+                className="w-full min-h-[52px] text-left justify-between h-auto p-3.5 sm:p-4 border-stone-200 hover:bg-rose-50/50 hover:border-[#b42c3c] cursor-pointer"
                 onClick={() => handleAnswer(option.score)}
               >
-                <span className="flex items-center">
-                  <Circle className="h-4 w-4 mr-3 flex-shrink-0" />
-                  <span>{option.text}</span>
+                <span className="flex items-center text-[#1c1917] text-sm sm:text-base">
+                  <Circle className="h-4 w-4 mr-3 text-[#b42c3c] flex-shrink-0" />
+                  <span className="font-normal whitespace-normal leading-snug">{option.text[lang]}</span>
+                </span>
+                <span className="hidden sm:inline-block ml-3 px-2 py-0.5 bg-stone-100 text-[#57534e] text-xs font-medium rounded flex-shrink-0 tabular-nums">
+                  {index + 1}
                 </span>
               </Button>
             ))}
+          </div>
+
+          <div className="flex items-center justify-between text-xs text-[#57534e]">
+            {currentQuestion > 0 ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleBack}
+                className="text-[#44403c] hover:text-[#9f1239] cursor-pointer"
+              >
+                {isEn ? "← Previous" : "← Anterior"}
+              </Button>
+            ) : (
+              <span />
+            )}
+            <span className="hidden sm:inline">
+              {isEn ? "Keyboard shortcuts enabled (1–4)" : "Atajos de teclado activos (1–4)"}
+            </span>
           </div>
         </CardContent>
       </Card>

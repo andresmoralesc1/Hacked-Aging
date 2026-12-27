@@ -1,20 +1,30 @@
+import type { Metadata } from "next";
+import AssessmentPageShell from "@/components/assessment/assessment-page-shell";
 import RecoveryAssessment from "@/components/assessment/recovery-assessment";
+
+export const metadata: Metadata = {
+  title: "Evaluación de Recuperación | Hacked Aging",
+  description:
+    "Evalúa la capacidad de tu cuerpo para recuperarse del estrés físico, metabólico y mental.",
+};
 
 export default function RecoveryAssessmentPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 dark:from-gray-900 dark:to-gray-800">
-      <div className="container mx-auto py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-4">
-            Recovery Assessment
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Evaluate your body's ability to recover from physical and mental stress
-          </p>
-        </div>
-
-        <RecoveryAssessment />
-      </div>
-    </div>
+    <AssessmentPageShell
+      eyebrow={{
+        es: "Medicina 3.0 · Recuperación",
+        en: "Medicine 3.0 · Recovery",
+      }}
+      title={{
+        es: "Evaluación de Recuperación",
+        en: "Recovery Assessment",
+      }}
+      description={{
+        es: "Mide la capacidad de tu organismo para recuperarse del entrenamiento, la fatiga y el estrés diario.",
+        en: "Measure how effectively your body bounces back from training, fatigue, and daily stress.",
+      }}
+    >
+      <RecoveryAssessment />
+    </AssessmentPageShell>
   );
 }

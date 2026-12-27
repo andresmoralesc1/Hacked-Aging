@@ -1,20 +1,30 @@
+import type { Metadata } from "next";
+import AssessmentPageShell from "@/components/assessment/assessment-page-shell";
 import SleepAssessment from "@/components/assessment/sleep-assessment";
+
+export const metadata: Metadata = {
+  title: "Evaluación de Calidad del Sueño | Hacked Aging",
+  description:
+    "Analiza tus patrones de sueño, arquitectura circadiana y oportunidades prácticas de optimización nocturna.",
+};
 
 export default function SleepAssessmentPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-gray-900 dark:to-gray-800">
-      <div className="container mx-auto py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-4">
-            Sleep Quality Assessment
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Deep dive into your sleep patterns, quality, and optimization opportunities
-          </p>
-        </div>
-
-        <SleepAssessment />
-      </div>
-    </div>
+    <AssessmentPageShell
+      eyebrow={{
+        es: "Medicina 3.0 · Sueño y Ritmos",
+        en: "Medicine 3.0 · Sleep & Rhythms",
+      }}
+      title={{
+        es: "Evaluación de Calidad del Sueño",
+        en: "Sleep Quality Assessment",
+      }}
+      description={{
+        es: "Profundiza en tus patrones de descanso, recuperación nocturna y oportunidades reales de mejora.",
+        en: "Examine your sleep patterns, nightly recovery, and practical opportunities to improve rest.",
+      }}
+    >
+      <SleepAssessment />
+    </AssessmentPageShell>
   );
 }

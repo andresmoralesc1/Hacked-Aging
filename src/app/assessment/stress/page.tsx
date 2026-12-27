@@ -1,20 +1,30 @@
+import type { Metadata } from "next";
+import AssessmentPageShell from "@/components/assessment/assessment-page-shell";
 import StressAssessment from "@/components/assessment/stress-assessment";
+
+export const metadata: Metadata = {
+  title: "Evaluación de Manejo del Estrés | Hacked Aging",
+  description:
+    "Evalúa tus niveles de estrés crónico y descubre estrategias prácticas para regular tu sistema nervioso.",
+};
 
 export default function StressAssessmentPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-teal-50 dark:from-gray-900 dark:to-gray-800">
-      <div className="container mx-auto py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-4">
-            Stress Management Assessment
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Assess your stress levels and discover effective management strategies
-          </p>
-        </div>
-
-        <StressAssessment />
-      </div>
-    </div>
+    <AssessmentPageShell
+      eyebrow={{
+        es: "Medicina 3.0 · Sistema Nervioso",
+        en: "Medicine 3.0 · Nervous System",
+      }}
+      title={{
+        es: "Evaluación de Manejo del Estrés",
+        en: "Stress Management Assessment",
+      }}
+      description={{
+        es: "Evalúa tus niveles de estrés y descubre estrategias efectivas para mejorar tu resiliencia y regulación diaria.",
+        en: "Assess your current stress load and identify practical habits to support daily resilience.",
+      }}
+    >
+      <StressAssessment />
+    </AssessmentPageShell>
   );
 }

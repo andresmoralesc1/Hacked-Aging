@@ -1,252 +1,226 @@
 "use client";
 
 import Link from "next/link";
-import { Facebook, Twitter, Linkedin, Youtube, Mail, Shield, Heart, ExternalLink, Phone, Mailbox } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
+import { HackedAgingLogo } from "@/components/brand/HackedAgingLogo";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+
+const FOOTER_CONTENT = {
+  es: {
+    ctaPrefix: "¿Listo para evaluar tus ",
+    ctaAccent: "hábitos de longevidad?",
+    ctaSub: "Empieza gratis con cuestionarios breves basados en Medicina 3.0.",
+    ctaPrimary: "Evaluación gratuita",
+    ctaSecondary: "Ver protocolos",
+    brandDesc:
+      "Educación en longevidad basada en evidencia para adultos mayores de 40. Traducimos estudios de Medicina 3.0 en protocolos diarios claros y verificables.",
+    legalNote:
+      "© 2026 Hacked Aging · Contenido educativo de longevidad; no constituye consejo médico. Consulta a tu médico antes de cambiar tus protocolos.",
+    privacy: "Privacidad",
+    terms: "Términos",
+    columns: [
+      {
+        heading: "Evaluaciones",
+        links: [
+          { href: "/assessment", label: "Todas las evaluaciones" },
+          { href: "/assessment/longevity", label: "Puntaje de longevidad" },
+          { href: "/assessment/recovery", label: "Perfil de recuperación" },
+          { href: "/assessment/sleep", label: "Calidad de sueño" },
+          { href: "/assessment/nutrition", label: "Perfil nutricional" },
+          { href: "/assessment/stress", label: "Resiliencia al estrés" },
+        ],
+      },
+      {
+        heading: "Hacked Aging",
+        links: [
+          { href: "/pillars", label: "Cuatro Pilares" },
+          { href: "/protocols", label: "Protocolos" },
+          { href: "/recovery", label: "Laboratorio de recuperación" },
+          { href: "/research", label: "Biblioteca científica" },
+          { href: "/tools", label: "Herramientas" },
+        ],
+      },
+      {
+        heading: "Comunidad",
+        links: [
+          { href: "/about", label: "Sobre Andrés Morales" },
+          { href: "/partnership", label: "Vacante: Socio médico" },
+          { href: "/blog", label: "Artículos y ciencia" },
+          { href: "/contact", label: "Contacto" },
+        ],
+      },
+    ],
+  },
+  en: {
+    ctaPrefix: "Ready to assess your ",
+    ctaAccent: "longevity habits?",
+    ctaSub: "Start free with brief questionnaires grounded in Medicine 3.0.",
+    ctaPrimary: "Free assessment",
+    ctaSecondary: "View protocols",
+    brandDesc:
+      "Evidence-based longevity education for adults over 40. We translate Medicine 3.0 research into clear, verifiable daily protocols.",
+    legalNote:
+      "© 2026 Hacked Aging · Educational longevity content; not medical advice. Consult your physician before changing protocols.",
+    privacy: "Privacy",
+    terms: "Terms",
+    columns: [
+      {
+        heading: "Assessments",
+        links: [
+          { href: "/assessment", label: "All assessments" },
+          { href: "/assessment/longevity", label: "Longevity score" },
+          { href: "/assessment/recovery", label: "Recovery profile" },
+          { href: "/assessment/sleep", label: "Sleep quality" },
+          { href: "/assessment/nutrition", label: "Nutrition profile" },
+          { href: "/assessment/stress", label: "Stress resilience" },
+        ],
+      },
+      {
+        heading: "Hacked Aging",
+        links: [
+          { href: "/pillars", label: "Four Pillars" },
+          { href: "/protocols", label: "Protocols" },
+          { href: "/recovery", label: "Recovery Lab" },
+          { href: "/research", label: "Science Library" },
+          { href: "/tools", label: "Tools" },
+        ],
+      },
+      {
+        heading: "Community",
+        links: [
+          { href: "/about", label: "About Andrés Morales" },
+          { href: "/partnership", label: "Open role: Medical Partner" },
+          { href: "/blog", label: "Articles & science" },
+          { href: "/contact", label: "Contact" },
+        ],
+      },
+    ],
+  },
+} as const;
 
 export default function Footer() {
-  const [emailInput, setEmailInput] = useState("");
+  const { lang } = useLanguage();
+  const t = FOOTER_CONTENT[lang];
 
   return (
-    <footer className="relative bg-gradient-to-b from-background via-background/95 to-muted/30 border-t border-border/50">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-from)_0%,_transparent_70%)]"></div>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-to)_0%,_transparent_70%)]"></div>
-      </div>
-
-      <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        {/* Main Footer Content */}
-        <div className="grid gap-12 lg:grid-cols-5 mb-12">
-
-          {/* Brand Section */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="space-y-3">
-              <h3 className="text-2xl font-bold bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent hover-lift">
-                Hacked Aging
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
-                Science-backed longevity protocols translating Medicine 3.0 breakthroughs
-                into actionable steps for bio-hacking adults over 40.
-              </p>
-              <div className="flex space-x-3 pt-2">
-                <a
-                  href="https://youtube.com/@hackedaging"
-                  className="p-2 bg-muted/50 rounded-lg hover:bg-muted hover-lift transition-all duration-300"
-                  aria-label="YouTube"
-                >
-                  <Youtube className="h-5 w-5 text-red-600" />
-                </a>
-                <a
-                  href="https://twitter.com/hackedaging"
-                  className="p-2 bg-muted/50 rounded-lg hover:bg-muted hover-lift transition-all duration-300"
-                  aria-label="Twitter"
-                >
-                  <Twitter className="h-5 w-5 text-blue-400" />
-                </a>
-                <a
-                  href="https://facebook.com/hackedaging"
-                  className="p-2 bg-muted/50 rounded-lg hover:bg-muted hover-lift transition-all duration-300"
-                  aria-label="Facebook"
-                >
-                  <Facebook className="h-5 w-5 text-blue-600" />
-                </a>
-                <a
-                  href="https://linkedin.com/company/hacked-aging"
-                  className="p-2 bg-muted/50 rounded-lg hover:bg-muted hover-lift transition-all duration-300"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin className="h-5 w-5 text-blue-700" />
-                </a>
-              </div>
-            </div>
+    <footer className="relative z-20 bg-[#fdfbf9] border-t border-stone-200">
+      <div className="mx-auto max-w-[1440px] px-6 md:px-10 lg:px-14">
+        {/* Warm clean pre-footer band */}
+        <div className="flex flex-col gap-6 border-b border-stone-200 py-14 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-xl space-y-2">
+            <h3
+              className="text-[clamp(1.5rem,2.6vw,2.15rem)] font-light leading-[1.12] tracking-[-0.03em] text-[#1c1917]"
+              style={{ textWrap: "balance" }}
+            >
+              {t.ctaPrefix}
+              <span className="headline-brand-gradient font-normal">
+                {t.ctaAccent}
+              </span>
+            </h3>
+            <p className="text-[14px] font-normal text-[#57534e]">{t.ctaSub}</p>
           </div>
 
-          {/* Protocols */}
-          <div className="space-y-4">
-            <h4 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-              <Shield className="h-4 w-4 text-emerald-600" />
-              Protocols
-            </h4>
-            <ul className="space-y-3">
-              {[
-                { href: "/pillars", label: "4 Fundamental Pillars" },
-                { href: "/protocols", label: "Validated Protocols" },
-                { href: "/recovery", label: "Recovery Lab" },
-                { href: "/research", label: "Research Database" }
-              ].map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-sm text-muted-foreground hover:text-foreground hover-lift inline-flex items-center gap-2 py-2 px-3 rounded-lg transition-all duration-300"
-                  >
-                    <ExternalLink className="h-3 w-3" />
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <Link
+              href="/assessment"
+              className="group inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#b42c3c] to-[#881337] py-2 pl-6 pr-2 text-[13px] font-medium text-white whitespace-nowrap shadow-[0_8px_22px_rgba(180,44,60,0.22)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <span>{t.ctaPrimary}</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1c1917] transition-transform duration-200 group-hover:translate-x-0.5">
+                <ArrowRight className="h-3.5 w-3.5 stroke-[2]" />
+              </span>
+            </Link>
 
-          {/* Learning */}
-          <div className="space-y-4">
-            <h4 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-              <Mail className="h-4 w-4 text-blue-600" />
-              Learning
-            </h4>
-            <ul className="space-y-3">
-              {[
-                { href: "/about", label: "About Us" },
-                { href: "/partnership", label: "Partnership" },
-                { href: "/blog", label: "Science Blog" },
-                { href: "/tools", label: "Age Calculator" },
-                { href: "/contact", label: "Contact Us" }
-              ].map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-sm text-muted-foreground hover:text-foreground hover-lift inline-flex items-center gap-2 py-2 px-3 rounded-lg transition-all duration-300"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div className="space-y-4">
-            <h4 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-              <Heart className="h-4 w-4 text-red-500" />
-              Support
-            </h4>
-            <ul className="space-y-3">
-              {[
-                { href: "/contact", label: "Direct Contact", icon: <Mailbox className="h-4 w-4" /> },
-                { href: "/about", label: "About Us", icon: <Shield className="h-4 w-4" /> },
-                { href: "/assessment", label: "Free Assessment", icon: <Phone className="h-4 w-4" /> },
-                { href: "/protocols", label: "View Protocols", icon: <Shield className="h-4 w-4" /> }
-              ].map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-sm text-muted-foreground hover:text-foreground hover-lift inline-flex items-center gap-2 py-2 px-3 rounded-lg transition-all duration-300"
-                  >
-                    {item.icon}
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Newsletter */}
-          <div className="space-y-4">
-            <h4 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-              <Mail className="h-4 w-4 text-purple-600" />
-              Weekly Newsletter
-            </h4>
-            <p className="text-sm text-muted-foreground mb-4">
-              Receive exclusive protocols and the latest longevity breakthroughs.
-            </p>
-            <div className="space-y-3">
-              <div className="relative">
-                <input
-                  type="email"
-                  placeholder="your@email.com"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  autoComplete="email"
-                  inputMode="email"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  className="w-full px-4 py-3 pr-12 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-background text-sm"
-                  aria-label="Email address for newsletter"
-                />
-                <Button
-                  className="absolute right-1 top-1 bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 h-10 w-10 p-0 transition-all duration-300 hover-lift"
-                  aria-label="Subscribe"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                ✨ Join 25,000+ health optimizers
-              </p>
-            </div>
+            <Link
+              href="/protocols"
+              className="inline-flex items-center rounded-full border border-stone-300 bg-white px-5 py-3 text-[13px] font-medium text-[#1c1917] whitespace-nowrap transition-colors hover:border-[#b42c3c] hover:text-[#9f1239]"
+            >
+              {t.ctaSecondary}
+            </Link>
           </div>
         </div>
 
-        {/* Trust & Legal Section */}
-        <div className="border-t border-border/50 pt-8 mt-8">
-          <div className="grid gap-8 md:grid-cols-3">
-            {/* Medical Disclaimer */}
-            <div className="space-y-3">
-              <h5 className="font-semibold text-foreground flex items-center gap-2 mb-3">
-                <Shield className="h-4 w-4 text-emerald-600" />
-                Medical Disclaimer
-              </h5>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Information provided is for <span className="font-semibold">educational purposes only</span>
-                and does not constitute professional medical advice.
-                <span className="font-medium text-foreground"> Always consult</span> your healthcare provider
-                before starting any protocol.
-              </p>
-            </div>
+        {/* Main footer grid */}
+        <div className="grid gap-12 py-16 lg:grid-cols-12">
+          <div className="lg:col-span-5 space-y-6">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-3.5 text-[15px] md:text-[16px] font-semibold tracking-[0.16em] text-[#1c1917]"
+              aria-label={lang === "es" ? "Hacked Aging inicio" : "Hacked Aging home"}
+            >
+              <HackedAgingLogo
+                className="h-14 w-14 md:h-16 md:w-16 shrink-0"
+                title={lang === "es" ? "Logo de Hacked Aging" : "Hacked Aging logo"}
+              />
+              <span className="inline-flex items-center gap-2">
+                <span>HACKED</span>
+                <span className="inline-flex min-w-[44px] items-center justify-center rounded-full bg-gradient-to-r from-[#b42c3c] to-[#881337] px-2.5 py-0.5 text-[11px] font-semibold tracking-normal text-white tabular-nums">
+                  40+
+                </span>
+                <span>AGING</span>
+              </span>
+            </Link>
 
-            {/* Affiliate Disclosure */}
-            <div className="space-y-3">
-              <h5 className="font-semibold text-foreground flex items-center gap-2 mb-3">
-                <Heart className="h-4 w-4 text-red-500" />
-                Affiliate Disclosure
-              </h5>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                This site contains affiliate links. We may earn
-                <span className="font-semibold text-foreground"> commissions at no additional cost</span>
-                to you, supporting our independent research and
-                <span className="font-medium text-emerald-600"> free content</span>.
-              </p>
-            </div>
+            <p className="max-w-sm text-[14px] font-normal leading-relaxed text-[#44403c]">
+              {t.brandDesc}
+            </p>
 
-            {/* Contact Info */}
-            <div className="space-y-3">
-              <h5 className="font-semibold text-foreground flex items-center gap-2 mb-3">
-                <Phone className="h-4 w-4 text-blue-600" />
-                Quick Contact
-              </h5>
-              <div className="space-y-2 text-xs text-muted-foreground">
-                <p className="font-medium text-foreground">📧 support@hackedaging.com</p>
-                <p className="font-medium text-foreground">💬 Discord: /hackedaging</p>
-                <p className="font-medium text-foreground">📺 YouTube: @hackedaging</p>
-                <p className="font-medium text-foreground">🕒 Monday-Friday, 9AM-6PM EST</p>
+            <div className="flex flex-wrap items-center gap-5 pt-1 text-[13px] font-medium">
+              <a
+                href="mailto:hello@hackedaging.com"
+                className="inline-flex items-center gap-1.5 text-[#9f1239] transition-colors hover:text-[#b42c3c] break-all sm:break-normal"
+              >
+                <Mail className="h-4 w-4 shrink-0 stroke-[1.75]" />
+                hello@hackedaging.com
+              </a>
+              <a
+                href="https://linkedin.com/in/andresmoralesc1"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[#1c1917] transition-colors hover:text-[#9f1239]"
+              >
+                LinkedIn
+                <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.75]" />
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+            {t.columns.map((col) => (
+              <div key={col.heading} className="space-y-4">
+                <h4 className="text-[12px] font-semibold tracking-[0.04em] text-[#1c1917]">
+                  {col.heading}
+                </h4>
+                <ul className="space-y-2.5">
+                  {col.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="text-[14px] font-normal text-[#57534e] transition-colors hover:text-[#9f1239]"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
+            ))}
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="border-t border-border/50 pt-6 mt-8 text-center">
-          <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">
-              &copy; 2024 Hacked Aging. All rights reserved.
-            </p>
-            <p className="text-xs text-muted-foreground">
-              🧬 Evidence-based • 🔬 Independently researched • 🌟 Trusted community
-            </p>
-            <div className="flex justify-center gap-4 pt-2">
-              <Link href="/privacy" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                Privacy
-              </Link>
-              <span className="text-xs text-muted-foreground">•</span>
-              <Link href="/terms" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                Terms
-              </Link>
-              <span className="text-xs text-muted-foreground">•</span>
-              <Link href="/contact" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                Contact
-              </Link>
-            </div>
+        {/* Legal bottom bar */}
+        <div className="flex flex-col gap-4 border-t border-stone-200 py-8 text-[12px] font-normal text-[#57534e] md:flex-row md:items-center md:justify-between">
+          <p className="max-w-2xl leading-relaxed">{t.legalNote}</p>
+          <div className="flex items-center gap-6 whitespace-nowrap shrink-0 font-medium">
+            <Link href="/research" className="text-[#44403c] transition-colors hover:text-[#9f1239]">
+              {lang === "es" ? "Fuentes" : "Sources"}
+            </Link>
+            <Link href="/privacy" className="text-[#44403c] transition-colors hover:text-[#9f1239]">
+              {t.privacy}
+            </Link>
+            <Link href="/terms" className="text-[#44403c] transition-colors hover:text-[#9f1239]">
+              {t.terms}
+            </Link>
           </div>
         </div>
       </div>

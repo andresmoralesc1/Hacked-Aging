@@ -1,20 +1,30 @@
+import type { Metadata } from "next";
+import AssessmentPageShell from "@/components/assessment/assessment-page-shell";
 import LongevityAssessment from "@/components/assessment/longevity-assessment";
+
+export const metadata: Metadata = {
+  title: "Evaluación de Longevidad | Hacked Aging",
+  description:
+    "Evalúa tus hábitos actuales y factores de estilo de vida que determinan tu edad biológica y esperanza de vida saludable.",
+};
 
 export default function LongevityAssessmentPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800">
-      <div className="container mx-auto py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-4">
-            Longevity Score Assessment
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Evaluate your current health habits and lifestyle factors that impact longevity
-          </p>
-        </div>
-
-        <LongevityAssessment />
-      </div>
-    </div>
+    <AssessmentPageShell
+      eyebrow={{
+        es: "Medicina 3.0 · Evaluación Inicial",
+        en: "Medicine 3.0 · Initial Assessment",
+      }}
+      title={{
+        es: "Evaluación de Longevidad",
+        en: "Longevity Assessment",
+      }}
+      description={{
+        es: "Evalúa tus hábitos de salud actuales y los factores de estilo de vida que más impactan tu edad biológica.",
+        en: "Review your current health habits and the lifestyle factors with the greatest impact on biological aging.",
+      }}
+    >
+      <LongevityAssessment />
+    </AssessmentPageShell>
   );
 }
