@@ -7,6 +7,9 @@ import MedicalDisclaimer from "@/components/ui/medical-disclaimer";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { SessionTimers } from "@/components/recovery/SessionTimers";
+import { AddToGoalsButton } from "@/components/dashboard/AddToGoalsButton";
+import type { PillarId } from "@/lib/db-types";
 
 export default function RecoveryPage() {
   const { lang } = useLanguage();
@@ -15,6 +18,8 @@ export default function RecoveryPage() {
   const recoveryProtocols = [
     {
       id: 1,
+      pillar: "cardio" as PillarId,
+      targetPerWeek: 3,
       icon: <Heart className="h-5 w-5 text-[#b42c3c]" />,
       title: isEn
         ? "Heat therapy (traditional dry sauna)"
@@ -43,6 +48,8 @@ export default function RecoveryPage() {
     },
     {
       id: 2,
+      pillar: "sleep" as PillarId,
+      targetPerWeek: 5,
       icon: <Brain className="h-5 w-5 text-[#9f1239]" />,
       title: isEn ? "Consistent sleep & HRV" : "Sueño consistente y HRV",
       evidenceLevel: isEn ? "Meta-analysis" : "Meta-análisis",
@@ -69,6 +76,8 @@ export default function RecoveryPage() {
     },
     {
       id: 3,
+      pillar: "stress" as PillarId,
+      targetPerWeek: 3,
       icon: <Zap className="h-5 w-5 text-[#b42c3c]" />,
       title: isEn
         ? "Photobiomodulation (red / NIR light)"
@@ -97,6 +106,8 @@ export default function RecoveryPage() {
     },
     {
       id: 4,
+      pillar: "stress" as PillarId,
+      targetPerWeek: 3,
       icon: <Shield className="h-5 w-5 text-[#9f1239]" />,
       title: isEn
         ? "Pulsed electromagnetic fields (PEMF)"
@@ -160,6 +171,12 @@ export default function RecoveryPage() {
         </div>
       </section>
 
+      <section className="pb-12">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+          <SessionTimers />
+        </div>
+      </section>
+
       <section className="pb-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-2">
@@ -214,6 +231,15 @@ export default function RecoveryPage() {
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
+
+                  <AddToGoalsButton
+                    title={protocol.title}
+                    pillar={protocol.pillar}
+                    targetPerWeek={protocol.targetPerWeek}
+                    size="md"
+                    variant="outline"
+                    className="w-full"
+                  />
                 </CardContent>
               </Card>
             ))}

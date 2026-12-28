@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { getAnatomyHotspots, type AnatomyHotspot, type HotspotId } from "./anatomyData";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
@@ -79,16 +80,18 @@ export function AnatomicalSvgFallback({
             }}
           />
 
-          <img
+          <Image
             src="/images/xray_torso_hero.jpg"
             alt={
               lang === "es"
                 ? "Radiografía anatómica translúcida en tonos rojo coral cálido mostrando columna, costillas y clavículas"
                 : "Translucent warm coral-red anatomical X-ray showing spine, ribcage, and clavicles"
             }
+            fill
+            priority
+            sizes="(max-width: 960px) 96vw, 920px"
             draggable={false}
-            referrerPolicy="no-referrer"
-            className="xray-mask-hero xray-tint-hero h-full w-full object-contain object-center opacity-[0.92]"
+            className="xray-mask-hero xray-tint-hero object-contain object-center opacity-[0.92]"
           />
         </div>
       </div>
@@ -185,16 +188,17 @@ export function AnatomicalSvgFallback({
             transform: `rotateY(${clampedDegY * 0.55}deg)`,
           }}
         >
-          <img
+          <Image
             src="/images/xray_ribcage_closeup.jpg"
             alt={
               lang === "es"
                 ? "Vista macro de caja torácica y esternón en radiografía translúcida rojo coral"
                 : "Macro view of ribcage and sternum in translucent coral-red X-ray"
             }
+            fill
+            sizes="112vw"
             draggable={false}
-            referrerPolicy="no-referrer"
-            className="xray-mask-closeup xray-tint-closeup h-full w-full object-cover object-center opacity-[0.84]"
+            className="xray-mask-closeup xray-tint-closeup object-cover object-center opacity-[0.84]"
           />
         </div>
       </div>

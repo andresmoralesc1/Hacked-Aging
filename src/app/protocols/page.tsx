@@ -8,8 +8,17 @@ import MedicalDisclaimer from "@/components/ui/medical-disclaimer";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { AddToGoalsButton } from "@/components/dashboard/AddToGoalsButton";
+import type { PillarId } from "@/lib/db-types";
 
 type CategoryId = "all" | "cardio" | "strength" | "recovery" | "metabolism";
+
+const CATEGORY_TO_PILLAR: Record<Exclude<CategoryId, "all">, PillarId> = {
+  cardio: "cardio",
+  strength: "strength",
+  recovery: "sleep",
+  metabolism: "metabolism",
+};
 
 const CATEGORY_IDS: readonly CategoryId[] = ["all", "cardio", "strength", "recovery", "metabolism"];
 
@@ -261,12 +270,22 @@ export default function ProtocolsPage() {
                     </a>
                   </div>
 
-                  <Link href="/assessment" className="block">
-                    <Button className="w-full rounded-full bg-gradient-to-r from-[#b42c3c] to-[#881337] text-white hover:opacity-95">
-                      <Play className="h-4 w-4 mr-2" />
-                      {isEn ? "Assess this habit" : "Evaluar este hábito"}
-                    </Button>
-                  </Link>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <AddToGoalsButton
+                      title={protocol.title}
+                      pillar={CATEGORY_TO_PILLAR[protocol.categoryId as Exclude<CategoryId, "all">]}
+                      targetPerWeek={protocol.categoryId === "recovery" || protocol.categoryId === "metabolism" ? 5 : 3}
+                      size="md"
+                      variant="outline"
+                      className="flex-1"
+                    />
+                    <Link href="/assessment" className="flex-1">
+                      <Button className="w-full min-h-[42px] rounded-full bg-gradient-to-r from-[#b42c3c] to-[#881337] text-white hover:opacity-95">
+                        <Play className="h-4 w-4 mr-2" />
+                        {isEn ? "Assess habit" : "Evaluar hábito"}
+                      </Button>
+                    </Link>
+                  </div>
                 </CardContent>
               </Card>
             ))}

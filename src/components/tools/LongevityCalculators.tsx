@@ -1,21 +1,35 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   ExternalLink,
   HeartPulse,
+  RefreshCw,
   Ruler,
   Utensils,
 } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { AddToGoalsButton } from "@/components/dashboard/AddToGoalsButton";
+import { getUserBiomarkers } from "@/lib/db-service";
+import type { AgeRange } from "@/lib/db-types";
 
 type CalcTab = "zone2" | "protein" | "whtr";
 type ProteinGoal = "maintain" | "strength" | "cut";
 
+const AGE_RANGE_MIDPOINT: Record<AgeRange, number> = {
+  under40: 34,
+  "40-49": 45,
+  "50-59": 55,
+  "60-69": 65,
+  "70+": 74,
+};
+
 export function LongevityCalculators() {
   const { lang } = useLanguage();
+  const { user, profile, authReady } = useAuth();
   const isEn = lang === "en";
   const [activeCalc, setActiveCalc] = useState<CalcTab>("zone2");
 
@@ -34,6 +48,51 @@ export function LongevityCalculators() {
   const [waist, setWaist] = useState(86);
   const [height, setHeight] = useState(175);
   const [measureUnit, setMeasureUnit] = useState<"cm" | "in">("cm");
+
+  // Dashboard pre-fill state
+  const [syncing, setSyncing] = useState(false);
+  const [syncedFields, setSyncedFields] = useState<string[]>([]);
+  const autoSyncedRef = useRef(false);
+
+  const syncFromDashboard = useCallback(async () => {
+    if (!user) return;
+    setSyncing(true);
+    try {
+      const logs = await getUserBiomarkers(user.uid, 120);
+      const updated: string[] = [];
+
+      if (profile?.ageRange) {
+        setAge(AGE_RANGE_MIDPOINT[profile.ageRange]);
+        updated.push(isEn ? "age" : "edad");
+      }
+
+      const latestRhr = logs.find((l) => l.metric === "rhr");
+      if (latestRhr && Number.isFinite(latestRhr.value)) {
+        setRhr(Math.round(latestRhr.value));
+        setUseRhr(true);
+        updated.push(isEn ? "resting HR" : "FC reposo");
+      }
+
+      const latestWaist = logs.find((l) => l.metric === "waist");
+      if (latestWaist && Number.isFinite(latestWaist.value)) {
+        setMeasureUnit("cm");
+        setWaist(latestWaist.value);
+        updated.push(isEn ? "waist" : "cintura");
+      }
+
+      setSyncedFields(updated);
+    } catch {
+      // Keep current manual inputs silently if sync fails
+    } finally {
+      setSyncing(false);
+    }
+  }, [user, profile, isEn]);
+
+  useEffect(() => {
+    if (!authReady || !user || autoSyncedRef.current) return;
+    autoSyncedRef.current = true;
+    void syncFromDashboard();
+  }, [authReady, user, syncFromDashboard]);
 
   const zone2 = useMemo(() => {
     const safeAge = Math.max(18, Math.min(95, Number.isFinite(age) ? age : 48));
@@ -142,6 +201,29 @@ export function LongevityCalculators() {
         </div>
       </div>
 
+      {user && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/40 px-4 py-2.5 text-xs text-[#44403c]">
+          <span>
+            {syncedFields.length > 0
+              ? isEn
+                ? `Pre-filled from your dashboard: ${syncedFields.join(", ")}.`
+                : `Precargado desde tu panel: ${syncedFields.join(", ")}.`
+              : isEn
+                ? "Signed in — sync age and latest biomarkers from your dashboard."
+                : "Sesión iniciada — sincroniza tu edad y últimos biomarcadores."}
+          </span>
+          <button
+            type="button"
+            onClick={() => void syncFromDashboard()}
+            disabled={syncing}
+            className="inline-flex items-center gap-1.5 font-semibold text-[#9f1239] hover:underline cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
+            {isEn ? "Sync from dashboard" : "Sincronizar"}
+          </button>
+        </div>
+      )}
+
       {/* ZONE 2 CALCULATOR */}
       {activeCalc === "zone2" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -244,11 +326,18 @@ export function LongevityCalculators() {
             </div>
 
             <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#fdfbf9] px-4 py-3 text-xs text-[#44403c]">
-              <span>
-                {isEn
-                  ? "Track your weekly Zone 2 minutes and resting HR trends inside your dashboard."
-                  : "Registra tus minutos semanales de Zona 2 y tu FC en reposo en tu panel."}
-              </span>
+              <AddToGoalsButton
+                title={
+                  isEn
+                    ? `45 min Zone 2 (${zone2.low}–${zone2.high} bpm)`
+                    : `45 min Zona 2 (${zone2.low}–${zone2.high} bpm)`
+                }
+                pillar="cardio"
+                targetPerWeek={3}
+                variant="solid"
+                labelEs="Guardar como meta semanal"
+                labelEn="Save as weekly goal"
+              />
               <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-1 font-semibold text-[#9f1239] hover:underline whitespace-nowrap"
@@ -353,6 +442,27 @@ export function LongevityCalculators() {
                 ? "Educational range for healthy adults. If you have chronic kidney disease or metabolic conditions, consult your physician before raising protein intake."
                 : "Rango educativo para adultos sanos. Si tienes enfermedad renal o condiciones médicas específicas, consulta a tu médico antes de ajustar tu ingesta."}
             </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#fdfbf9] px-4 py-3 text-xs">
+              <AddToGoalsButton
+                title={
+                  isEn
+                    ? `Hit ${protein.minG}–${protein.maxG} g protein daily`
+                    : `Alcanzar ${protein.minG}–${protein.maxG} g de proteína/día`
+                }
+                pillar="nutrition"
+                targetPerWeek={7}
+                variant="solid"
+                labelEs="Guardar como meta semanal"
+                labelEn="Save as weekly goal"
+              />
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-1 font-semibold text-[#9f1239] hover:underline whitespace-nowrap"
+              >
+                {isEn ? "Open dashboard" : "Ir a mi panel"}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
       )}
@@ -456,6 +566,27 @@ export function LongevityCalculators() {
                 Jayedi et al., BMJ 2020 · PMID 32967840
                 <ExternalLink className="h-3 w-3" />
               </a>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#fdfbf9] px-4 py-3 text-xs">
+              <AddToGoalsButton
+                title={
+                  isEn
+                    ? `Track waist < ${Math.round(whtr.hCm * 0.5)} cm (WHtR < 0.50)`
+                    : `Seguir cintura < ${Math.round(whtr.hCm * 0.5)} cm (ICE < 0.50)`
+                }
+                pillar="metabolism"
+                targetPerWeek={1}
+                variant="solid"
+                labelEs="Guardar como meta semanal"
+                labelEn="Save as weekly goal"
+              />
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-1 font-semibold text-[#9f1239] hover:underline whitespace-nowrap"
+              >
+                {isEn ? "Open dashboard" : "Ir a mi panel"}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
         </div>

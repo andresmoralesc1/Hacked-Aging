@@ -6,6 +6,10 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -51,16 +55,20 @@ export function CheckinsPanel({
   const [stressRating, setStressRating] = useState(2);
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [chartMetric, setChartMetric] = useState<"zone2" | "strength" | "sleep" | "mood">("zone2");
 
   const chartData = useMemo(
     () =>
       [...checkins]
-        .slice(0, 8)
+        .slice(0, 10)
         .reverse()
         .map((c) => ({
           week: formatIsoDate(c.weekStart, lang),
           zone2: c.zone2Minutes,
           strength: c.strengthSessions,
+          sleep: c.avgSleepHours,
+          energy: c.energyRating,
+          stress: c.stressRating,
         })),
     [checkins, lang]
   );
@@ -259,38 +267,194 @@ export function CheckinsPanel({
           </button>
         </form>
 
-        <div className="lg:col-span-7 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
-          <h2 className="text-base font-medium text-[#1c1917]">
-            {isEn ? "Zone 2 minutes per week" : "Minutos de Zona 2 por semana"}
-          </h2>
-          <p className="text-xs text-[#57534e]">
-            {isEn
-              ? "Target reference: ~150+ min/week of steady aerobic work"
-              : "Referencia habitual: ~150+ min/semana de trabajo aeróbico suave"}
-          </p>
+        <div className="lg:col-span-7 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 flex flex-col">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 className="text-base font-medium text-[#1c1917]">
+                {chartMetric === "zone2"
+                  ? isEn
+                    ? "Zone 2 minutes per week"
+                    : "Minutos de Zona 2 por semana"
+                  : chartMetric === "strength"
+                    ? isEn
+                      ? "Strength sessions per week"
+                      : "Sesiones de fuerza por semana"
+                    : chartMetric === "sleep"
+                      ? isEn
+                        ? "Average nightly sleep"
+                        : "Promedio de sueño nocturno"
+                      : isEn
+                        ? "Energy vs. stress trend"
+                        : "Tendencia de energía vs. estrés"}
+              </h2>
+              <p className="text-xs text-[#57534e]">
+                {chartMetric === "zone2"
+                  ? isEn
+                    ? "Target reference: ~150+ min/week of steady aerobic work"
+                    : "Referencia habitual: ~150+ min/semana de trabajo aeróbico suave"
+                  : chartMetric === "strength"
+                    ? isEn
+                      ? "Target reference: 2–3+ progressive resistance sessions/week"
+                      : "Referencia habitual: 2–3+ sesiones semanales de fuerza"
+                    : chartMetric === "sleep"
+                      ? isEn
+                        ? "Observational sweet spot: 7–8.5 h per night"
+                        : "Ventana observacional óptima: 7–8.5 h por noche"
+                      : isEn
+                        ? "Subjective weekly ratings (1–5 scale)"
+                        : "Calificación subjetiva semanal (escala 1–5)"}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: "zone2", label: isEn ? "Zone 2" : "Zona 2" },
+                  { id: "strength", label: isEn ? "Strength" : "Fuerza" },
+                  { id: "sleep", label: isEn ? "Sleep" : "Sueño" },
+                  { id: "mood", label: isEn ? "Energy/Stress" : "Energía/Estrés" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setChartMetric(tab.id)}
+                  className={`rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
+                    chartMetric === tab.id
+                      ? "bg-[#1c1917] text-white"
+                      : "border border-stone-200 bg-[#fdfbf9] text-[#57534e] hover:border-[#b42c3c]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
           {chartData.length === 0 ? (
-            <div className="mt-6 flex h-60 items-center justify-center rounded-xl border border-dashed border-stone-200 bg-[#fdfbf9] px-6 text-center text-sm text-[#57534e]">
+            <div className="mt-6 flex h-64 items-center justify-center rounded-xl border border-dashed border-stone-200 bg-[#fdfbf9] px-6 text-center text-sm text-[#57534e]">
               {isEn
                 ? "Log your first weekly check-in to start tracking consistency."
                 : "Registra tu primer check-in semanal para seguir tu constancia."}
             </div>
           ) : (
-            <div className="mt-5 h-60 w-full">
+            <div className="mt-5 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-                  <XAxis dataKey="week" tick={{ fontSize: 11, fill: "#78716c" }} />
-                  <YAxis tick={{ fontSize: 11, fill: "#78716c" }} />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "12px",
-                      borderColor: "#e7e5e4",
-                      fontSize: "12px",
-                    }}
-                  />
-                  <Bar dataKey="zone2" fill="#b42c3c" radius={[6, 6, 0, 0]} />
-                </BarChart>
+                {chartMetric === "zone2" ? (
+                  <BarChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                    <XAxis dataKey="week" tick={{ fontSize: 11, fill: "#78716c" }} />
+                    <YAxis tick={{ fontSize: 11, fill: "#78716c" }} />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: "12px",
+                        borderColor: "#e7e5e4",
+                        fontSize: "12px",
+                      }}
+                    />
+                    <ReferenceLine
+                      y={150}
+                      stroke="#059669"
+                      strokeDasharray="4 4"
+                      label={{
+                        value: "150m",
+                        position: "insideTopRight",
+                        fill: "#059669",
+                        fontSize: 10,
+                      }}
+                    />
+                    <Bar
+                      dataKey="zone2"
+                      name={isEn ? "Zone 2 (min)" : "Zona 2 (min)"}
+                      fill="#b42c3c"
+                      radius={[6, 6, 0, 0]}
+                    />
+                  </BarChart>
+                ) : chartMetric === "strength" ? (
+                  <BarChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                    <XAxis dataKey="week" tick={{ fontSize: 11, fill: "#78716c" }} />
+                    <YAxis allowDecimals={false} domain={[0, 7]} tick={{ fontSize: 11, fill: "#78716c" }} />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: "12px",
+                        borderColor: "#e7e5e4",
+                        fontSize: "12px",
+                      }}
+                    />
+                    <ReferenceLine
+                      y={3}
+                      stroke="#059669"
+                      strokeDasharray="4 4"
+                      label={{
+                        value: "3×",
+                        position: "insideTopRight",
+                        fill: "#059669",
+                        fontSize: 10,
+                      }}
+                    />
+                    <Bar
+                      dataKey="strength"
+                      name={isEn ? "Strength (sessions)" : "Fuerza (sesiones)"}
+                      fill="#9f1239"
+                      radius={[6, 6, 0, 0]}
+                    />
+                  </BarChart>
+                ) : chartMetric === "sleep" ? (
+                  <LineChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                    <XAxis dataKey="week" tick={{ fontSize: 11, fill: "#78716c" }} />
+                    <YAxis domain={[4, 10]} tick={{ fontSize: 11, fill: "#78716c" }} />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: "12px",
+                        borderColor: "#e7e5e4",
+                        fontSize: "12px",
+                      }}
+                    />
+                    <ReferenceLine y={7} stroke="#059669" strokeDasharray="4 4" />
+                    <ReferenceLine y={8.5} stroke="#059669" strokeDasharray="4 4" />
+                    <Line
+                      type="monotone"
+                      dataKey="sleep"
+                      name={isEn ? "Avg sleep (h)" : "Sueño prom. (h)"}
+                      stroke="#881337"
+                      strokeWidth={2.5}
+                      dot={{ r: 3.5, fill: "#881337" }}
+                    />
+                  </LineChart>
+                ) : (
+                  <LineChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                    <XAxis dataKey="week" tick={{ fontSize: 11, fill: "#78716c" }} />
+                    <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={{ fontSize: 11, fill: "#78716c" }} />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: "12px",
+                        borderColor: "#e7e5e4",
+                        fontSize: "12px",
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: "11px" }} />
+                    <Line
+                      type="monotone"
+                      dataKey="energy"
+                      name={isEn ? "Energy" : "Energía"}
+                      stroke="#059669"
+                      strokeWidth={2.5}
+                      dot={{ r: 3.5, fill: "#059669" }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="stress"
+                      name={isEn ? "Stress" : "Estrés"}
+                      stroke="#b42c3c"
+                      strokeWidth={2.5}
+                      strokeDasharray="4 3"
+                      dot={{ r: 3.5, fill: "#b42c3c" }}
+                    />
+                  </LineChart>
+                )}
               </ResponsiveContainer>
             </div>
           )}

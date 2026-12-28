@@ -1,13 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BookOpen, ExternalLink, CheckCircle, Search, Shield } from "lucide-react";
+import {
+  Bookmark,
+  BookOpen,
+  CheckCircle,
+  ExternalLink,
+  Search,
+  Shield,
+} from "lucide-react";
 import MedicalDisclaimer from "@/components/ui/medical-disclaimer";
 import Link from "next/link";
 import { SCIENTIFIC_STUDIES } from "@/data/evidence";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+
+const BOOKMARKS_KEY = "ha_research_bookmarks";
 
 const COPY = {
   es: {
@@ -21,7 +30,14 @@ const COPY = {
     searchPlaceholder: "Buscar por tema, autor, revista o PMID...",
     searchAria: "Buscar estudios científicos",
     clear: "Limpiar",
-    empty: (q: string) => `No encontramos estudios que coincidan con "${q}".`,
+    allCategories: "Todas",
+    savedOnly: "Guardados",
+    saveStudy: "Guardar estudio",
+    savedStudy: "Guardado",
+    empty: (q: string) =>
+      q
+        ? `No encontramos estudios que coincidan con "${q}".`
+        : "Aún no has guardado estudios. Pulsa el marcador en cualquier ficha.",
     findingsLabel: "Hallazgos principales",
     viewPubmed: "Abrir en PubMed",
     viewDoi: "DOI",
@@ -41,7 +57,14 @@ const COPY = {
     searchPlaceholder: "Search by topic, author, journal, or PMID...",
     searchAria: "Search scientific studies",
     clear: "Clear",
-    empty: (q: string) => `No studies matched "${q}".`,
+    allCategories: "All",
+    savedOnly: "Saved",
+    saveStudy: "Bookmark study",
+    savedStudy: "Saved",
+    empty: (q: string) =>
+      q
+        ? `No studies matched "${q}".`
+        : "No saved studies yet. Tap the bookmark icon on any card.",
     findingsLabel: "Key findings",
     viewPubmed: "Open on PubMed",
     viewDoi: "DOI",
@@ -52,22 +75,101 @@ const COPY = {
   },
 } as const;
 
+const EMPTY_BOOKMARKS: string[] = [];
+let bookmarksCacheRaw: string | null = null;
+let bookmarksCacheValue: string[] = EMPTY_BOOKMARKS;
+const bookmarkListeners = new Set<() => void>();
+
+function subscribeBookmarks(callback: () => void) {
+  bookmarkListeners.add(callback);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === BOOKMARKS_KEY) callback();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    bookmarkListeners.delete(callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getBookmarksSnapshot(): string[] {
+  try {
+    const raw = window.localStorage.getItem(BOOKMARKS_KEY);
+    if (raw === bookmarksCacheRaw) return bookmarksCacheValue;
+    bookmarksCacheRaw = raw;
+    if (!raw) {
+      bookmarksCacheValue = EMPTY_BOOKMARKS;
+    } else {
+      const parsed = JSON.parse(raw);
+      bookmarksCacheValue = Array.isArray(parsed)
+        ? parsed.filter((id): id is string => typeof id === "string")
+        : EMPTY_BOOKMARKS;
+    }
+    return bookmarksCacheValue;
+  } catch {
+    return EMPTY_BOOKMARKS;
+  }
+}
+
+function getBookmarksServerSnapshot(): string[] {
+  return EMPTY_BOOKMARKS;
+}
+
+function toggleBookmarkRecord(id: string) {
+  const current = getBookmarksSnapshot();
+  const next = current.includes(id)
+    ? current.filter((item) => item !== id)
+    : [...current, id];
+  try {
+    const raw = JSON.stringify(next);
+    window.localStorage.setItem(BOOKMARKS_KEY, raw);
+    bookmarksCacheRaw = raw;
+    bookmarksCacheValue = next;
+  } catch {
+    bookmarksCacheValue = next;
+  }
+  bookmarkListeners.forEach((cb) => cb());
+}
+
 export default function ResearchPage() {
   const { lang } = useLanguage();
   const t = COPY[lang];
   const [query, setQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const bookmarks = useSyncExternalStore(
+    subscribeBookmarks,
+    getBookmarksSnapshot,
+    getBookmarksServerSnapshot
+  );
 
-  const filtered = SCIENTIFIC_STUDIES.filter((paper) => {
+  const toggleBookmark = (id: string) => toggleBookmarkRecord(id);
+
+  const categories = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const paper of SCIENTIFIC_STUDIES) {
+      map.set(paper.category.en, paper.category[lang]);
+    }
+    return Array.from(map.entries()).map(([key, label]) => ({ key, label }));
+  }, [lang]);
+
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      paper.title[lang].toLowerCase().includes(q) ||
-      paper.category[lang].toLowerCase().includes(q) ||
-      paper.journal.toLowerCase().includes(q) ||
-      paper.authors.toLowerCase().includes(q) ||
-      paper.pmid.includes(q)
-    );
-  });
+    return SCIENTIFIC_STUDIES.filter((paper) => {
+      if (showSavedOnly && !bookmarks.includes(paper.id)) return false;
+      if (selectedCategory !== "all" && paper.category.en !== selectedCategory) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        paper.title[lang].toLowerCase().includes(q) ||
+        paper.category[lang].toLowerCase().includes(q) ||
+        paper.journal.toLowerCase().includes(q) ||
+        paper.authors.toLowerCase().includes(q) ||
+        paper.pmid.includes(q)
+      );
+    });
+  }, [query, selectedCategory, showSavedOnly, bookmarks, lang]);
 
   return (
     <div className="min-h-screen bg-[#fdfbf9] text-[#1c1917]">
@@ -103,7 +205,7 @@ export default function ResearchPage() {
       </section>
 
       <section className="pb-10">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="max-w-2xl mx-auto">
             <div className="relative flex items-center gap-3 bg-white border border-stone-200 rounded-full px-5 py-2 shadow-sm">
               <Search className="h-4 w-4 text-[#57534e] shrink-0" />
@@ -126,6 +228,52 @@ export default function ResearchPage() {
               )}
             </div>
           </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 max-w-4xl mx-auto">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("all");
+                setShowSavedOnly(false);
+              }}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                selectedCategory === "all" && !showSavedOnly
+                  ? "bg-[#1c1917] text-white"
+                  : "border border-stone-200 bg-white text-[#44403c] hover:border-[#b42c3c]"
+              }`}
+            >
+              {t.allCategories} ({SCIENTIFIC_STUDIES.length})
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(cat.key);
+                  setShowSavedOnly(false);
+                }}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  selectedCategory === cat.key && !showSavedOnly
+                    ? "bg-[#1c1917] text-white"
+                    : "border border-stone-200 bg-white text-[#44403c] hover:border-[#b42c3c]"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setShowSavedOnly((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                showSavedOnly
+                  ? "bg-[#9f1239] text-white"
+                  : "border border-rose-200 bg-rose-50/60 text-[#9f1239] hover:bg-rose-100"
+              }`}
+            >
+              <Bookmark className={`h-3.5 w-3.5 ${showSavedOnly ? "fill-white" : ""}`} />
+              {t.savedOnly} ({bookmarks.length})
+            </button>
+          </div>
         </div>
       </section>
 
@@ -135,79 +283,103 @@ export default function ResearchPage() {
             <p className="text-center text-[#57534e] py-12">{t.empty(query)}</p>
           ) : (
             <div className="grid gap-8 md:grid-cols-2">
-              {filtered.map((paper) => (
-                <Card
-                  key={paper.id}
-                  className="border border-stone-200 bg-white shadow-sm hover:shadow-md transition-shadow duration-300"
-                >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#9f1239] mb-1">
-                      <span>
-                        {paper.category[lang]} · {paper.year}
-                      </span>
-                      <span className="text-[#57534e] tabular-nums">PMID {paper.pmid}</span>
-                    </div>
-                    <CardTitle className="text-lg font-medium leading-snug text-[#1c1917]">
-                      {paper.title[lang]}
-                    </CardTitle>
-                    <p className="text-xs text-[#57534e]">
-                      {paper.authors} · {paper.journal} · {paper.cohort[lang]}
-                    </p>
-                  </CardHeader>
-
-                  <CardContent className="space-y-4">
-                    <p className="text-sm text-[#44403c] leading-relaxed">
-                      {paper.summary[lang]}
-                    </p>
-
-                    <div className="bg-rose-50/50 border border-stone-200 rounded-xl p-4">
-                      <h4 className="font-semibold text-xs text-[#1c1917] mb-2 flex items-center gap-1.5">
-                        <CheckCircle className="h-3.5 w-3.5 text-[#b42c3c]" />
-                        {t.findingsLabel}
-                      </h4>
-                      <ul className="space-y-1.5 text-sm text-[#44403c]">
-                        {paper.keyFindings[lang].map((finding, index) => (
-                          <li key={index} className="flex items-start gap-2">
-                            <span className="text-[#b42c3c] mt-0.5">·</span>
-                            <span>{finding}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs border-t border-stone-200 pt-3">
-                      <span className="font-semibold text-[#1c1917] tabular-nums">
-                        {paper.stat}{" "}
-                        <span className="font-normal text-[#57534e]">
-                          {paper.statLabel[lang]}
+              {filtered.map((paper) => {
+                const isSaved = bookmarks.includes(paper.id);
+                return (
+                  <Card
+                    key={paper.id}
+                    className="border border-stone-200 bg-white shadow-sm hover:shadow-md transition-shadow duration-300"
+                  >
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#9f1239] mb-1">
+                        <span>
+                          {paper.category[lang]} · {paper.year}
                         </span>
-                      </span>
-                      <div className="flex items-center gap-4 shrink-0">
-                        {paper.doiUrl && (
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <span className="text-[#57534e] tabular-nums">
+                            PMID {paper.pmid}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => toggleBookmark(paper.id)}
+                            aria-label={isSaved ? t.savedStudy : t.saveStudy}
+                            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                              isSaved
+                                ? "bg-rose-100 text-[#9f1239]"
+                                : "text-[#78716c] hover:bg-stone-100 hover:text-[#1c1917]"
+                            }`}
+                          >
+                            <Bookmark
+                              className={`h-3.5 w-3.5 ${isSaved ? "fill-[#9f1239]" : ""}`}
+                            />
+                            <span className="hidden sm:inline">
+                              {isSaved ? t.savedStudy : t.saveStudy}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                      <CardTitle className="text-lg font-medium leading-snug text-[#1c1917]">
+                        {paper.title[lang]}
+                      </CardTitle>
+                      <p className="text-xs text-[#57534e]">
+                        {paper.authors} · {paper.journal} · {paper.cohort[lang]}
+                      </p>
+                    </CardHeader>
+
+                    <CardContent className="space-y-4">
+                      <p className="text-sm text-[#44403c] leading-relaxed">
+                        {paper.summary[lang]}
+                      </p>
+
+                      <div className="bg-rose-50/50 border border-stone-200 rounded-xl p-4">
+                        <h4 className="font-semibold text-xs text-[#1c1917] mb-2 flex items-center gap-1.5">
+                          <CheckCircle className="h-3.5 w-3.5 text-[#b42c3c]" />
+                          {t.findingsLabel}
+                        </h4>
+                        <ul className="space-y-1.5 text-sm text-[#44403c]">
+                          {paper.keyFindings[lang].map((finding, index) => (
+                            <li key={index} className="flex items-start gap-2">
+                              <span className="text-[#b42c3c] mt-0.5">·</span>
+                              <span>{finding}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs border-t border-stone-200 pt-3">
+                        <span className="font-semibold text-[#1c1917] tabular-nums">
+                          {paper.stat}{" "}
+                          <span className="font-normal text-[#57534e]">
+                            {paper.statLabel[lang]}
+                          </span>
+                        </span>
+                        <div className="flex items-center gap-4 shrink-0">
+                          {paper.doiUrl && (
+                            <a
+                              href={paper.doiUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-medium text-[#57534e] hover:text-[#9f1239] hover:underline"
+                            >
+                              {t.viewDoi}
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
                           <a
-                            href={paper.doiUrl}
+                            href={paper.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-[#57534e] hover:text-[#9f1239] hover:underline"
+                            className="inline-flex items-center gap-1 font-semibold text-[#9f1239] hover:underline"
                           >
-                            {t.viewDoi}
+                            {t.viewPubmed}
                             <ExternalLink className="h-3 w-3" />
                           </a>
-                        )}
-                        <a
-                          href={paper.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-[#9f1239] hover:underline"
-                        >
-                          {t.viewPubmed}
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
+                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           )}
         </div>

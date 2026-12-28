@@ -45,6 +45,7 @@ import {
   type BiomarkerInput,
 } from "@/components/dashboard/BiomarkersPanel";
 import { CheckinsPanel } from "@/components/dashboard/CheckinsPanel";
+import { AssessmentProgressCard } from "@/components/dashboard/AssessmentProgressCard";
 import { OnboardingModal } from "@/components/dashboard/OnboardingModal";
 import { buildActionPlan, type ActionPlanItem } from "@/components/dashboard/action-plan";
 import {
@@ -1277,6 +1278,9 @@ export default function DashboardPage() {
                 </div>
               )}
             </section>
+
+            {/* Assessment Score Comparison Over Time */}
+            <AssessmentProgressCard lang={lang} assessments={assessments} />
 
             {/* Assessment History */}
             <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 space-y-5">
