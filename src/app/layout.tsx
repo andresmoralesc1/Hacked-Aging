@@ -26,12 +26,12 @@ export const metadata: Metadata = {
   authors: [{ name: "Andrés Morales", url: "https://linkedin.com/in/andresmoralesc1" }],
   creator: "Andrés Morales",
   publisher: "Hacked Aging",
-  metadataBase: new URL("https://hacked-aging.vercel.app"),
+  metadataBase: new URL("https://longevity.andresmorales.com.co"),
   openGraph: {
     title: "Hacked Aging — Longevidad Basada en Ciencia para Mayores de 40",
     description:
       "Traducimos la ciencia de Medicina 3.0 en protocolos claros para evaluar tus hábitos, priorizar tus 4 pilares y envejecer con salud.",
-    url: "https://hacked-aging.vercel.app",
+    url: "https://longevity.andresmorales.com.co",
     siteName: "Hacked Aging",
     images: [
       {

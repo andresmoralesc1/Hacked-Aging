@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     title: "Nosotros - Hacked Aging",
     description:
       "Andrés Morales (IA y Automatización) construye Hacked Aging junto a un socio médico. Conoce la misión y la vacante abierta.",
-    url: "https://hacked-aging.vercel.app/about",
+    url: "https://longevity.andresmorales.com.co/about",
   },
 };
 
@@ -17,7 +17,7 @@ const schemaMarkup = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Hacked Aging",
-  url: "https://hacked-aging.vercel.app",
+  url: "https://longevity.andresmorales.com.co",
   founder: {
     "@type": "Person",
     name: "Andrés Morales",
