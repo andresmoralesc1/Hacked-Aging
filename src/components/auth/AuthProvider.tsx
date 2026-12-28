@@ -7,14 +7,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import {
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-  type User,
-} from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
-import { checkIsAdmin, ensureUserProfile } from "@/lib/db-service";
+import type { User } from "firebase/auth";
 import type { UserProfile } from "@/lib/db-types";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
@@ -53,6 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setUser(firebaseUser);
       try {
+        const { checkIsAdmin, ensureUserProfile } = await import("@/lib/db-service");
         const [userProfile, adminFlag] = await Promise.all([
           ensureUserProfile(firebaseUser, lang),
           checkIsAdmin(firebaseUser),
@@ -69,10 +63,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      void syncUserState(firebaseUser);
-    });
-    return unsubscribe;
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+
+    void (async () => {
+      try {
+        const [{ onAuthStateChanged }, { auth }] = await Promise.all([
+          import("firebase/auth"),
+          import("@/lib/firebase"),
+        ]);
+        if (!active) return;
+        unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+          void syncUserState(firebaseUser);
+        });
+      } catch (err) {
+        console.error("Failed to initialize Firebase Auth:", err);
+        if (active) setAuthReady(true);
+      }
+    })();
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -80,6 +93,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSigningIn(true);
     setAuthError(null);
     try {
+      const [{ signInWithPopup }, { auth, googleProvider }] = await Promise.all([
+        import("firebase/auth"),
+        import("@/lib/firebase"),
+      ]);
       const cred = await signInWithPopup(auth, googleProvider);
       await syncUserState(cred.user);
       return cred.user;
@@ -96,6 +113,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [syncUserState]);
 
   const logOut = useCallback(async () => {
+    const [{ signOut }, { auth }] = await Promise.all([
+      import("firebase/auth"),
+      import("@/lib/firebase"),
+    ]);
     await signOut(auth);
     setUser(null);
     setProfile(null);
@@ -103,6 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshProfile = useCallback(async () => {
+    const { auth } = await import("@/lib/firebase");
     if (!auth.currentUser) return;
     await syncUserState(auth.currentUser);
   }, [syncUserState]);

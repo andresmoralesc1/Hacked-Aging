@@ -64,10 +64,15 @@ class SceneErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
 interface DragState {
   isDragging: boolean;
   startX: number;
+  startY: number;
   targetOffsetY: number;
   currentOffsetY: number;
   velocityY: number;
+  targetOffsetX: number;
+  currentOffsetX: number;
+  velocityX: number;
   lastX: number;
+  lastY: number;
   lastScrollProgress: number;
 }
 
@@ -275,6 +280,7 @@ export function SkeletonScene({
     yPercent: SECTION_KEYFRAMES[0].svgDesktop.yPercent,
     scale: SECTION_KEYFRAMES[0].svgDesktop.scale,
     rotationY: SECTION_KEYFRAMES[0].idealRotationY,
+    rotationX: 0,
     scrollProgress: 0,
   }));
 
@@ -283,16 +289,22 @@ export function SkeletonScene({
     yPercent: SECTION_KEYFRAMES[0].svgDesktop.yPercent,
     scale: SECTION_KEYFRAMES[0].svgDesktop.scale,
     rotationY: SECTION_KEYFRAMES[0].idealRotationY,
+    rotationX: 0,
     scrollProgress: 0,
   });
 
   const dragStateRef = useRef<DragState>({
     isDragging: false,
     startX: 0,
+    startY: 0,
     targetOffsetY: 0,
     currentOffsetY: 0,
     velocityY: 0,
+    targetOffsetX: 0,
+    currentOffsetX: 0,
+    velocityX: 0,
     lastX: 0,
+    lastY: 0,
     lastScrollProgress: 0,
   });
 
@@ -305,6 +317,13 @@ export function SkeletonScene({
   }, []);
 
   useEffect(() => {
+    // Flip to true once public/models/skeleton.glb is added to the project.
+    const HAS_LOCAL_GLB = false;
+    if (!HAS_LOCAL_GLB) {
+      const id = window.requestAnimationFrame(() => setModelStatus("missing"));
+      return () => window.cancelAnimationFrame(id);
+    }
+
     let cancelled = false;
     const probeModel = async () => {
       try {
@@ -315,25 +334,15 @@ export function SkeletonScene({
           !contentType.includes("text/html") &&
           !contentType.includes("text/plain");
         if (!cancelled) {
-          if (isValidGlb) {
-            setModelStatus("available");
-          } else {
-            console.info(
-              "[SkeletonScene] 3D model not found at public/models/skeleton.glb — rendering high-precision anatomical X-ray SVG silhouette fallback. Place your Draco-compressed .glb file at public/models/skeleton.glb to enable the interactive Fresnel WebGL mesh."
-            );
-            setModelStatus("missing");
-          }
+          setModelStatus(isValidGlb ? "available" : "missing");
         }
       } catch {
         if (!cancelled) {
-          console.info(
-            "[SkeletonScene] Could not reach /models/skeleton.glb — rendering anatomical X-ray SVG silhouette fallback. Place your .glb file at public/models/skeleton.glb."
-          );
           setModelStatus("missing");
         }
       }
     };
-    probeModel();
+    void probeModel();
     return () => {
       cancelled = true;
     };
@@ -354,6 +363,7 @@ export function SkeletonScene({
       ? SECTION_KEYFRAMES[0].svgMobile.scale
       : SECTION_KEYFRAMES[0].svgDesktop.scale;
     let smoothRotY = SECTION_KEYFRAMES[0].idealRotationY;
+    let smoothRotX = 0;
 
     const animateFallback = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -372,16 +382,36 @@ export function SkeletonScene({
           1 - Math.exp(-6 * dt)
         );
         drag.velocityY = 0;
+        drag.targetOffsetX = THREE.MathUtils.lerp(
+          drag.targetOffsetX,
+          0,
+          1 - Math.exp(-6 * dt)
+        );
+        drag.velocityX = 0;
       } else if (!drag.isDragging) {
         drag.targetOffsetY += drag.velocityY;
         drag.velocityY *= Math.pow(0.92, dt * 60);
+        // Gently spring vertical tilt back toward neutral after release
+        drag.targetOffsetX = THREE.MathUtils.lerp(
+          drag.targetOffsetX + drag.velocityX,
+          0,
+          1 - Math.exp(-3.5 * dt)
+        );
+        drag.velocityX *= Math.pow(0.86, dt * 60);
       }
+      drag.targetOffsetY = Math.max(-0.88, Math.min(0.88, drag.targetOffsetY));
+      drag.targetOffsetX = Math.max(-0.26, Math.min(0.26, drag.targetOffsetX));
       drag.lastScrollProgress = progress;
 
       drag.currentOffsetY = THREE.MathUtils.lerp(
         drag.currentOffsetY,
         drag.targetOffsetY,
-        1 - Math.exp(-9 * dt)
+        1 - Math.exp(-10 * dt)
+      );
+      drag.currentOffsetX = THREE.MathUtils.lerp(
+        drag.currentOffsetX,
+        drag.targetOffsetX,
+        1 - Math.exp(-10 * dt)
       );
 
       const lerpFactor = 1 - Math.exp(-7 * dt);
@@ -391,7 +421,12 @@ export function SkeletonScene({
       smoothRotY = THREE.MathUtils.lerp(
         smoothRotY,
         pose.idealRotationY + drag.currentOffsetY,
-        1 - Math.exp(-10 * dt)
+        1 - Math.exp(-11 * dt)
+      );
+      smoothRotX = THREE.MathUtils.lerp(
+        smoothRotX,
+        drag.currentOffsetX,
+        1 - Math.exp(-11 * dt)
       );
 
       const last = lastEmittedRef.current;
@@ -400,6 +435,7 @@ export function SkeletonScene({
         Math.abs(smoothY - last.yPercent) > 0.002 ||
         Math.abs(smoothScale - last.scale) > 0.0005 ||
         Math.abs(smoothRotY - last.rotationY) > 0.0005 ||
+        Math.abs(smoothRotX - last.rotationX) > 0.0005 ||
         Math.abs(progress - last.scrollProgress) > 0.0005
       ) {
         const nextPose = {
@@ -407,6 +443,7 @@ export function SkeletonScene({
           yPercent: smoothY,
           scale: smoothScale,
           rotationY: smoothRotY,
+          rotationX: smoothRotX,
           scrollProgress: progress,
         };
         lastEmittedRef.current = nextPose;
@@ -424,8 +461,11 @@ export function SkeletonScene({
     if ((e.target as HTMLElement).closest("button, a")) return;
     dragStateRef.current.isDragging = true;
     dragStateRef.current.startX = e.clientX;
+    dragStateRef.current.startY = e.clientY;
     dragStateRef.current.lastX = e.clientX;
+    dragStateRef.current.lastY = e.clientY;
     dragStateRef.current.velocityY = 0;
+    dragStateRef.current.velocityX = 0;
     setIsDraggingUI(true);
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -437,10 +477,16 @@ export function SkeletonScene({
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragStateRef.current.isDragging) return;
     const dx = e.clientX - dragStateRef.current.lastX;
+    const dy = e.clientY - dragStateRef.current.lastY;
     dragStateRef.current.lastX = e.clientX;
-    const sensitivity = modelStatus === "available" ? 0.0085 : 0.0055;
+    dragStateRef.current.lastY = e.clientY;
+    const sensitivity = modelStatus === "available" ? 0.009 : 0.0074;
     dragStateRef.current.targetOffsetY += dx * sensitivity;
     dragStateRef.current.velocityY = dx * sensitivity * 0.45;
+    // Vertical drag tilts the ribcage smoothly on the X axis for tactile 3D depth
+    const nextPitch = dragStateRef.current.targetOffsetX - dy * 0.0032;
+    dragStateRef.current.targetOffsetX = Math.max(-0.26, Math.min(0.26, nextPitch));
+    dragStateRef.current.velocityX = -dy * 0.0012;
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -462,6 +508,7 @@ export function SkeletonScene({
       selectedHotspot={selectedHotspot}
       onSelectHotspot={onSelectHotspot}
       rotationYRad={fallbackPose.rotationY}
+      rotationXRad={fallbackPose.rotationX}
       scrollProgress={fallbackPose.scrollProgress}
       transform={{
         xPercent: fallbackPose.xPercent,
