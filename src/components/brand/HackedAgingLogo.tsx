@@ -18,7 +18,7 @@ export function HackedAgingLogo({
 }: HackedAgingLogoProps) {
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox="14 8 72 84"
       width={size}
       height={size}
       fill="none"

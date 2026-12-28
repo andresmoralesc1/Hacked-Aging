@@ -149,15 +149,25 @@ export default function Footer() {
               aria-label={lang === "es" ? "Hacked Aging inicio" : "Hacked Aging home"}
             >
               <HackedAgingLogo
-                className="h-14 w-14 md:h-16 md:w-16 shrink-0"
+                className="h-10 w-auto md:h-12 shrink-0"
                 title={lang === "es" ? "Logo de Hacked Aging" : "Hacked Aging logo"}
               />
-              <span className="inline-flex items-center gap-2">
-                <span>HACKED</span>
-                <span className="inline-flex min-w-[44px] items-center justify-center rounded-full bg-gradient-to-r from-[#b42c3c] to-[#881337] px-2.5 py-0.5 text-[11px] font-semibold tracking-normal text-white tabular-nums">
-                  40+
-                </span>
-                <span>AGING</span>
+              <span className="inline-flex items-center gap-2.5 leading-none">
+                <span className="font-semibold text-[#1c1917]">HACKED</span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 10 18"
+                  className="h-[1em] w-[0.56em] shrink-0 text-[#b42c3c]"
+                  fill="none"
+                >
+                  <path
+                    d="M1.5 16L8.5 2"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="font-normal text-[#9f1239]">AGING</span>
               </span>
             </Link>
 

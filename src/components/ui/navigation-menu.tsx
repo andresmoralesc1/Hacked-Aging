@@ -18,8 +18,7 @@
 
 import * as React from "react";
 import { NavigationMenu as BaseNav } from "@base-ui/react/navigation-menu";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -98,8 +97,6 @@ const NavigationMenuSizeContext =
 const useNavSize = () => React.useContext(NavigationMenuSizeContext);
 
 /* ─── Constants ─────────────────────────────────────────────── */
-
-const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
 const overlaySurfaceClass = cn(
   "border border-[var(--border)] bg-[color:var(--primitive-surface-overlay,var(--popover))] text-[var(--foreground)]",
@@ -253,9 +250,9 @@ export const NavigationMenuTrigger = React.forwardRef<
     >
       {children}
       {showChevron && (
-        <IconChevronDown
+        <ChevronDown
           size={size === "compact" ? 12 : 14}
-          stroke={2}
+          strokeWidth={2}
           className={cn(
             "shrink-0 text-[var(--muted-foreground)] transition-transform duration-200 ease-out motion-reduce:transition-none",
             "group-data-[popup-open]/nav-item:rotate-180 group-data-[popup-open]/nav-item:text-[#9f1239]"
@@ -423,7 +420,6 @@ export const NavigationMenuSubTrigger = React.forwardRef<
   ref
 ) {
   const { open, setOpen, contentId } = useNavigationMenuSubContext();
-  const prefersReducedMotion = useReducedMotion();
   return (
     <button
       ref={ref}
@@ -450,18 +446,15 @@ export const NavigationMenuSubTrigger = React.forwardRef<
     >
       {children}
       <span className="ml-auto flex items-center">
-        <motion.span
+        <span
           aria-hidden="true"
-          animate={{ rotate: open ? 90 : 0 }}
-          transition={
-            prefersReducedMotion
-              ? { duration: 0 }
-              : { duration: 0.18, ease: EASE_OUT }
-          }
-          className="flex items-center justify-center text-[var(--muted-foreground)]"
+          className={cn(
+            "flex items-center justify-center text-[var(--muted-foreground)] transition-transform duration-150 ease-out motion-reduce:transition-none",
+            open && "rotate-90"
+          )}
         >
-          <IconChevronRight size={14} stroke={2} />
-        </motion.span>
+          <ChevronRight size={14} strokeWidth={2} />
+        </span>
       </span>
     </button>
   );
@@ -475,56 +468,24 @@ export const NavigationMenuSubContent = React.forwardRef<
   ref
 ) {
   const { open, contentId } = useNavigationMenuSubContext();
-  const prefersReducedMotion = useReducedMotion();
 
-  const {
-    onDrag,
-    onDragStart,
-    onDragEnd,
-    onAnimationStart,
-    ...safeProps
-  } = props;
-  void onDrag;
-  void onDragStart;
-  void onDragEnd;
-  void onAnimationStart;
+  if (!open) return null;
 
   return (
-    <AnimatePresence initial={false}>
-      {open && (
-        <motion.div
-          ref={ref}
-          id={contentId}
-          role="menu"
-          data-slot="navigation-menu-sub-content"
-          data-state="open"
-          initial={
-            prefersReducedMotion
-              ? { opacity: 1 }
-              : { opacity: 0, height: 0 }
-          }
-          animate={
-            prefersReducedMotion
-              ? { opacity: 1 }
-              : { opacity: 1, height: "auto" }
-          }
-          exit={
-            prefersReducedMotion
-              ? { opacity: 0 }
-              : { opacity: 0, height: 0 }
-          }
-          transition={
-            prefersReducedMotion
-              ? { duration: 0 }
-              : { duration: 0.18, ease: EASE_OUT }
-          }
-          className={cn("overflow-hidden pl-4", className)}
-          {...safeProps}
-        >
-          {children}
-        </motion.div>
+    <div
+      ref={ref}
+      id={contentId}
+      role="menu"
+      data-slot="navigation-menu-sub-content"
+      data-state="open"
+      className={cn(
+        "overflow-hidden pl-4 transition-opacity duration-150 ease-out motion-reduce:transition-none",
+        className
       )}
-    </AnimatePresence>
+      {...props}
+    >
+      {children}
+    </div>
   );
 });
 

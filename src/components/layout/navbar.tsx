@@ -92,7 +92,6 @@ export default function Navbar() {
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [openMobileGroup, setOpenMobileGroup] = useState<string | null>("explore");
   const [isScrolled, setIsScrolled] = useState(false);
-  const [badgeValue, setBadgeValue] = useState("40+");
   const [menuValue, setMenuValue] = useState<string | null>(null);
   const pathname = usePathname();
 
@@ -215,17 +214,6 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const handleBadgeUpdate = (event: Event) => {
-      const custom = event as CustomEvent<string>;
-      if (typeof custom.detail === "string") {
-        setBadgeValue(custom.detail);
-      }
-    };
-    window.addEventListener("hackedaging:badge", handleBadgeUpdate);
-    return () => window.removeEventListener("hackedaging:badge", handleBadgeUpdate);
-  }, []);
-
-  useEffect(() => {
     document.body.style.overflow = isMenuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
@@ -256,27 +244,37 @@ export default function Navbar() {
           : "bg-[#fdfbf9]/70 backdrop-blur-sm md:bg-transparent md:backdrop-blur-none"
       }`}
     >
-      <div className="mx-auto flex h-[76px] md:h-[88px] max-w-[1440px] items-center justify-between gap-3 md:gap-6 px-4 sm:px-6 md:px-10 lg:px-14">
-        {/* Zone 1: Razor-sharp vector SVG crimson logo + split wordmark */}
+      <div className="mx-auto flex h-[72px] md:h-[78px] max-w-[1440px] items-center justify-between gap-4 lg:gap-8 px-4 sm:px-6 md:px-10 lg:px-14">
+        {/* Zone 1: Razor-sharp vector SVG crimson mark + clean editorial wordmark */}
         <Link
           href="/"
           onClick={() => {
             closeDesktopMenu();
             closeMobileMenu();
           }}
-          className="inline-flex items-center gap-2.5 sm:gap-3 text-[12px] sm:text-[14px] md:text-[15px] font-semibold tracking-[0.12em] sm:tracking-[0.16em] text-[#1c1917] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b42c3c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fdfbf9] rounded-sm"
+          className="group/brand inline-flex items-center gap-2.5 sm:gap-3 text-[13px] sm:text-[14px] md:text-[15px] tracking-[0.14em] sm:tracking-[0.16em] text-[#1c1917] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b42c3c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fdfbf9] rounded-sm"
           aria-label={isEn ? "Hacked Aging home" : "Hacked Aging inicio"}
         >
           <HackedAgingLogo
-            className="h-9 w-9 sm:h-11 sm:w-11 md:h-12 md:w-12 shrink-0"
+            className="h-7 w-auto sm:h-8 md:h-[34px] shrink-0 transition-transform duration-200 group-hover/brand:scale-[1.04]"
             title={isEn ? "Hacked Aging logo" : "Logo de Hacked Aging"}
           />
-          <span className="inline-flex items-center gap-1.5 sm:gap-2">
-            <span>HACKED</span>
-            <span className="hidden min-[380px]:inline-flex min-w-[38px] sm:min-w-[44px] items-center justify-center rounded-full bg-gradient-to-r from-[#b42c3c] to-[#881337] px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold tracking-normal text-white tabular-nums transition-all duration-200">
-              {badgeValue}
-            </span>
-            <span>AGING</span>
+          <span className="inline-flex items-center gap-2 leading-none">
+            <span className="font-semibold text-[#1c1917]">HACKED</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 10 18"
+              className="h-[1em] w-[0.56em] shrink-0 text-[#b42c3c]"
+              fill="none"
+            >
+              <path
+                d="M1.5 16L8.5 2"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="font-normal text-[#9f1239]">AGING</span>
           </span>
         </Link>
 
@@ -546,7 +544,7 @@ export default function Navbar() {
       {isMenuOpen && (
         <div
           id="mobile-navigation-drawer"
-          className="lg:hidden bg-[#fdfbf9] border-t border-stone-200 max-h-[calc(100dvh-76px)] md:max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain px-4 sm:px-6 pb-8 pt-3"
+          className="lg:hidden bg-[#fdfbf9] border-t border-stone-200 max-h-[calc(100dvh-72px)] md:max-h-[calc(100dvh-78px)] overflow-y-auto overscroll-contain px-4 sm:px-6 pb-8 pt-3"
         >
           <nav
             className="flex flex-col divide-y divide-stone-200"

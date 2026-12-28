@@ -22,7 +22,16 @@ const nextConfig: NextConfig = {
 
   // Experimental features for better performance
   experimental: {
-    optimizePackageImports: ['lucide-react', 'framer-motion', '@radix-ui/react-progress', '@radix-ui/react-slot'],
+    optimizePackageImports: [
+      'lucide-react',
+      'framer-motion',
+      'recharts',
+      '@tabler/icons-react',
+      '@base-ui/react',
+      '@radix-ui/react-progress',
+      '@radix-ui/react-slot',
+      'gsap',
+    ],
     scrollRestoration: true,
   },
 

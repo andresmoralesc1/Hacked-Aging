@@ -203,7 +203,6 @@ html.lenis body {
     inset 0 2px 6px rgba(255, 255, 255, 0.95),
     inset 0 -2px 6px rgba(180, 44, 60, 0.09),
     0 8px 24px rgba(127, 29, 29, 0.08);
-  backdrop-filter: blur(8px);
 }
 
 /* Soft anatomical hotspot pulse ring */

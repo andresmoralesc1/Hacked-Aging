@@ -65,8 +65,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
     let unsubscribe: (() => void) | undefined;
+    let idleId: number | undefined;
+    let timerId: number | undefined;
 
-    void (async () => {
+    const bootstrapAuth = async () => {
       try {
         const [{ onAuthStateChanged }, { auth }] = await Promise.all([
           import("firebase/auth"),
@@ -80,10 +82,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.error("Failed to initialize Firebase Auth:", err);
         if (active) setAuthReady(true);
       }
-    })();
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === "function") {
+      idleId = win.requestIdleCallback(() => void bootstrapAuth(), { timeout: 600 });
+    } else {
+      timerId = window.setTimeout(() => void bootstrapAuth(), 150);
+    }
 
     return () => {
       active = false;
+      if (idleId !== undefined && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) window.clearTimeout(timerId);
       unsubscribe?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

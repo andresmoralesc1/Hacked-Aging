@@ -20,12 +20,7 @@ import {
   BookOpen,
   X,
 } from "lucide-react";
-import dynamic from "next/dynamic";
-
-const SkeletonScene = dynamic(
-  () => import("@/components/three/SkeletonScene").then((m) => m.SkeletonScene),
-  { ssr: false }
-);
+import { SkeletonScene } from "@/components/three/SkeletonScene";
 import {
   getAnatomyHotspots,
   getSectionNavLabels,
@@ -37,8 +32,6 @@ import { getFeaturedStudies } from "@/data/evidence";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const BADGE_STOPS = ["40+", "01·04", "3.0", "LAB"] as const;
 
 const HOTSPOT_ICONS: Record<HotspotId, React.ReactNode> = {
   heart: <Heart className="h-4 w-4 stroke-[1.6]" />,
@@ -301,6 +294,7 @@ export default function LongevityLanding() {
 
   const storyContainerRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef<number>(0);
+  const sceneWakeRef = useRef<(() => void) | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
 
@@ -341,6 +335,7 @@ export default function LongevityLanding() {
         onUpdate: (self) => {
           const p = self.progress;
           scrollProgressRef.current = p;
+          sceneWakeRef.current?.();
 
           const nextIdx = Math.min(
             SECTION_KEYFRAMES.length - 1,
@@ -349,11 +344,6 @@ export default function LongevityLanding() {
           if (nextIdx !== lastIdx) {
             lastIdx = nextIdx;
             setActiveSection(nextIdx);
-            window.dispatchEvent(
-              new CustomEvent("hackedaging:badge", {
-                detail: BADGE_STOPS[nextIdx] ?? "40+",
-              })
-            );
           }
         },
         onLeave: () => setIsPastStage(true),
@@ -418,9 +408,11 @@ export default function LongevityLanding() {
       >
         <SkeletonScene
           scrollProgressRef={scrollProgressRef}
+          wakeRef={sceneWakeRef}
           activeSection={activeSection}
           selectedHotspot={selectedHotspot}
           onSelectHotspot={handleSelectHotspot}
+          paused={isPastStage}
         />
       </div>
 
@@ -495,55 +487,73 @@ export default function LongevityLanding() {
           ref={(el) => {
             sectionRefs.current[0] = el;
           }}
-          className="relative flex min-h-screen flex-col justify-between px-4 sm:px-6 pt-24 pb-8 md:px-10 md:pt-32 md:pb-12 lg:px-14"
+          className="relative flex min-h-screen flex-col justify-between overflow-x-clip px-4 sm:px-6 pt-24 pb-8 md:px-10 md:pt-28 md:pb-12 lg:px-14"
         >
-          <div className="mx-auto my-auto w-full max-w-[1440px]">
+          {/* Soft warm-paper contrast scrim so text stays razor sharp over the X-ray scene */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(253,251,249,0.96) 0%, rgba(253,251,249,0.92) 38%, rgba(253,251,249,0.68) 58%, rgba(253,251,249,0) 78%)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 lg:hidden"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(253,251,249,0.92) 0%, rgba(253,251,249,0.82) 56%, rgba(253,251,249,0.5) 82%, rgba(253,251,249,0.88) 100%)",
+            }}
+          />
+
+          <div className="relative z-10 mx-auto my-auto w-full max-w-[1440px]">
             <div className="pointer-events-auto max-w-[820px] space-y-5 sm:space-y-6">
-              <p className="text-[12px] sm:text-[13px] font-semibold tracking-[0.02em] text-[#9f1239]">
+              <p className="text-[12px] sm:text-[13px] font-semibold tracking-[0.02em] text-[#881337]">
                 {t.heroEyebrow}
               </p>
 
-              <h1 className="text-[clamp(2.15rem,6.2vw,5.45rem)] font-light leading-[1.04] tracking-[-0.04em] tabular-nums">
-                <span className="block text-[#1c1917]">
-                  Hacked Aging{" "}
+              <h1 className="space-y-1.5 text-[clamp(2.15rem,5.9vw,5.2rem)] font-light leading-[1.08] tracking-[-0.038em] tabular-nums">
+                <span className="flex flex-wrap items-center gap-x-[0.2em] gap-y-1 text-[#1c1917]">
+                  <span>Hacked Aging</span>
                   <span
                     aria-hidden="true"
-                    className="editorial-icon-orb h-[0.76em] w-[0.76em] align-[-0.08em] mx-[0.04em]"
+                    className="editorial-icon-orb h-[0.7em] w-[0.7em] shrink-0"
                   >
-                    <Calendar className="h-[0.39em] w-[0.39em] stroke-[1.5] text-[#9f1239]" />
-                  </span>{" "}
-                  40+.
+                    <Calendar className="h-[0.4em] w-[0.4em] stroke-[1.75] text-[#9f1239]" />
+                  </span>
+                  <span>40+.</span>
                 </span>
 
                 <button
                   type="button"
                   onClick={toggleHeroBioAge}
                   aria-label={t.heroBioAria(heroBioAge)}
-                  className="block text-left headline-brand-gradient cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b42c3c] rounded-md"
+                  className="flex flex-wrap items-center gap-x-[0.2em] gap-y-1 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b42c3c] rounded-md"
                 >
-                  {t.heroBioPrefix}{" "}
+                  <span className="headline-brand-gradient">{t.heroBioPrefix}</span>
                   <span
                     aria-hidden="true"
-                    className="editorial-icon-orb h-[0.76em] w-[0.76em] align-[-0.08em] mx-[0.04em]"
+                    className="editorial-icon-orb h-[0.7em] w-[0.7em] shrink-0"
                   >
-                    <Droplet className="h-[0.39em] w-[0.39em] stroke-[1.5] text-[#b42c3c]" />
-                  </span>{" "}
-                  {heroBioAge}.
+                    <Droplet className="h-[0.4em] w-[0.4em] stroke-[1.75] text-[#b42c3c]" />
+                  </span>
+                  <span className="headline-brand-gradient">{heroBioAge}.</span>
                 </button>
               </h1>
 
-              <p className="max-w-[500px] text-[16px] md:text-[17px] font-normal leading-[1.6] text-[#44403c]">
+              <p className="max-w-[520px] text-[16px] md:text-[17px] font-normal leading-[1.6] text-[#292524]">
                 {t.heroSub}
               </p>
 
-              <p className="text-[13px] font-medium text-[#57534e]">
+              <p className="text-[13px] font-medium text-[#44403c]">
                 {heroBioAge === "65" ? (
                   <>
                     {t.heroRiskLabel}{" "}
                     <button
                       type="button"
                       onClick={toggleHeroBioAge}
-                      className="text-[#9f1239] underline decoration-[#b42c3c]/40 underline-offset-4 hover:decoration-[#9f1239] cursor-pointer"
+                      className="font-semibold text-[#881337] underline decoration-[#b42c3c]/55 underline-offset-4 hover:decoration-[#881337] cursor-pointer"
                     >
                       {t.heroRiskBtn}
                     </button>
@@ -554,7 +564,7 @@ export default function LongevityLanding() {
                     <button
                       type="button"
                       onClick={toggleHeroBioAge}
-                      className="text-[#9f1239] underline decoration-[#b42c3c]/40 underline-offset-4 hover:decoration-[#9f1239] cursor-pointer"
+                      className="font-semibold text-[#881337] underline decoration-[#b42c3c]/55 underline-offset-4 hover:decoration-[#881337] cursor-pointer"
                     >
                       {t.heroGoalBtn}
                     </button>
@@ -581,10 +591,10 @@ export default function LongevityLanding() {
                   <span>{t.heroCtaSecondary}</span>
                 </button>
 
-                <div className="inline-flex items-center gap-2.5 pl-1 text-[13px] font-medium text-[#44403c]">
+                <div className="inline-flex items-center gap-2.5 pl-1 text-[13px] font-medium text-[#292524]">
                   <span
                     aria-hidden="true"
-                    className="editorial-icon-orb h-9 w-9 text-[#9f1239]"
+                    className="editorial-icon-orb h-9 w-9 shrink-0 text-[#9f1239]"
                   >
                     <ArrowLeftRight className="h-3.5 w-3.5 stroke-[1.75]" />
                   </span>
@@ -594,14 +604,14 @@ export default function LongevityLanding() {
             </div>
           </div>
 
-          <div className="mx-auto w-full max-w-[1440px] pt-10">
-            <div className="pointer-events-auto grid max-w-[680px] grid-cols-2 gap-y-5 gap-x-8 border-t border-stone-200 pt-5 sm:grid-cols-4">
+          <div className="relative z-10 mx-auto w-full max-w-[1440px] pt-10">
+            <div className="pointer-events-auto grid max-w-[680px] grid-cols-2 gap-y-5 gap-x-8 border-t border-stone-300/90 pt-5 sm:grid-cols-4">
               {t.metrics.map((metric) => (
                 <div key={metric.label} className="space-y-1">
                   <p className="text-[22px] font-semibold leading-none tracking-[-0.025em] text-[#1c1917] tabular-nums">
                     {metric.value}
                   </p>
-                  <p className="text-[12px] font-normal text-[#57534e]">
+                  <p className="text-[12px] font-medium text-[#44403c]">
                     {metric.label}
                   </p>
                 </div>
@@ -894,6 +904,7 @@ export default function LongevityLanding() {
       <section
         id="section-protocols"
         className="relative z-20 bg-[#fdfbf9] border-t border-stone-200 px-6 py-24 md:px-10 md:py-28 lg:px-14"
+        style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1000px" }}
       >
         <div className="mx-auto max-w-[1440px] space-y-24">
           <div className="grid divide-y divide-stone-200 border-y border-stone-200 md:grid-cols-2 md:divide-y-0">
