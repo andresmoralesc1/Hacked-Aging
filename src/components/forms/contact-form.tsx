@@ -16,6 +16,7 @@ export default function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorField, setErrorField] = useState<"required" | "email" | null>(null);
@@ -23,6 +24,12 @@ export default function ContactForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorField(null);
+
+    // Honeypot: silently accept bot submissions without writing to Firestore
+    if (website.trim().length > 0) {
+      setSubmitted(true);
+      return;
+    }
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
@@ -110,6 +117,18 @@ export default function ContactForm() {
       transition={{ delay: 0.15, duration: 0.45 }}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="sr-only" aria-hidden="true">
+          <label htmlFor="website">Website</label>
+          <input
+            type="text"
+            id="website"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-[#1c1917] mb-1.5">
             {isEn ? "Full name" : "Nombre completo"}

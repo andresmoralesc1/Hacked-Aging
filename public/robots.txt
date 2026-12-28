@@ -1,6 +1,9 @@
-# Allow all bots
+# Allow all bots on public pages
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /login
 
 # Sitemaps
 Sitemap: https://longevity.andresmorales.com.co/sitemap.xml
